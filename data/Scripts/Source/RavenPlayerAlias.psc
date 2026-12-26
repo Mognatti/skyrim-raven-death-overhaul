@@ -378,17 +378,23 @@ Bool Function SetCheckpoint(String asTitle = "Checkpoint set", Bool abKneel = Fa
 		If firstPerson
 			Game.ForceThirdPerson()
 		EndIf
-		If player.IsWeaponDrawn()
+		If !RavenNative.IsWeaponSheathed(player)
 			RavenNative.SheatheWeapon(player)
 			Int tries = 0
-			While player.IsWeaponDrawn() && tries < 30
+			While !RavenNative.IsWeaponSheathed(player) && tries < 40
 				Utility.Wait(0.1)
 				tries += 1
 			EndWhile
-			Utility.Wait(0.3)
+			Utility.Wait(0.5)
 		EndIf
 		Bool played = player.PlayIdle(kneel)
-		RavenNative.Log("Kneeling to lay the fire: " + played, 1)
+		Int attempts = 1
+		While !played && attempts < 4
+			Utility.Wait(0.3)
+			played = player.PlayIdle(kneel)
+			attempts += 1
+		EndWhile
+		RavenNative.Log("Kneeling to lay the fire: " + played + " (attempts " + attempts + ")", 1)
 		Utility.Wait(1.6)
 	EndIf
 	Markers[kDestCheckpoint].MoveTo(player)

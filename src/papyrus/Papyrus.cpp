@@ -108,6 +108,11 @@ namespace Raven
 		bool CanLevelUp(RE::StaticFunctionTag*) { return LevelUp::Available(); }
 		void OpenLevelUp(RE::StaticFunctionTag*) { LevelUp::Open(); }
 
+		bool IsWeaponSheathed(RE::StaticFunctionTag*, RE::Actor* a_actor)
+		{
+			return !a_actor || a_actor->AsActorState()->GetWeaponState() == RE::WEAPON_STATE::kSheathed;
+		}
+
 		bool IsFirstPerson(RE::StaticFunctionTag*)
 		{
 			const auto* camera = RE::PlayerCamera::GetSingleton();
@@ -168,6 +173,7 @@ namespace Raven
 		a_vm->RegisterFunction("HealFoes"sv, kClass, HealFoes);
 		a_vm->RegisterFunction("IsFirstPerson"sv, kClass, IsFirstPerson);
 		a_vm->RegisterFunction("SheatheWeapon"sv, kClass, SheatheWeapon);
+		a_vm->RegisterFunction("IsWeaponSheathed"sv, kClass, IsWeaponSheathed);
 		a_vm->RegisterFunction("CanLevelUp"sv, kClass, CanLevelUp);
 		a_vm->RegisterFunction("CleanStrayFires"sv, kClass, CleanStrayFires);
 		a_vm->RegisterFunction("OpenLevelUp"sv, kClass, OpenLevelUp);
