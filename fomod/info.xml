@@ -2,6 +2,7 @@
 <fomod>
 	<Name>Raven - A Death Overhaul</Name>
 	<Author>Mognatti</Author>
-	<Website>https://github.com/Mognatti/raven-death-overhaul</Website>
-	<Description>Death alternatives: a downed state, follower rescues, the Raven's Toll and the Forgotten Death.</Description>
+	<Website>https://github.com/Mognatti/skyrim-raven-death-overhaul</Website>
+	<Version>0.0.0</Version>
+	<Description>Replaces death with a downed state: get up with a Forgotten Death or your followers, respawn at a checkpoint and pay the Raven's Toll.</Description>
 </fomod>

@@ -143,6 +143,7 @@ jobs:
           Remove-Item -Recurse -Force $out -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force -Path $out | Out-Null
           Copy-Item -Recurse fomod "$out/fomod"
+          (Get-Content "$out/fomod/info.xml" -Raw) -replace '<Version>[^<]*</Version>', "<Version>${{ steps.version.outputs.version }}</Version>" | Set-Content -NoNewline -Encoding utf8 "$out/fomod/info.xml"
           Copy-Item -Recurse build/package "$out/core"
           Copy-Item -Recurse "optional/Forgotten Death - Dynamic Bottle Liquids patch" "$out/dbl"
           Copy-Item -Recurse "optional/Campfire patch" "$out/campfire"

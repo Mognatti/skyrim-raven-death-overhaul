@@ -4,10 +4,9 @@ Skyrim SE/AE (SKSE) mod that replaces death with a downed state. When your healt
 menu opens (the game keeps running) where you choose how to get back up: spend a Forgotten Death,
 respawn at a safe place, or respawn where you fell and pay the price.
 
-Status: **phase 4** (downed state, downed menu with timer, respawn at last bed / last location /
-last inn / where you fell / a checkpoint you set, followers who win the fight or run to get you up, Forgotten Death,
-Raven's Toll, pay the price, backpack, Shaken and Vengeance, respawn widget and notifications, settings and
-debug log in SKSE Menu Framework).
+Features: the downed state and its menu, followers who get you up, Forgotten Death, Raven's Toll, respawn at a
+bed, an inn, the last location, where you fell or a checkpoint with Raven's Fire, pay the price, backpack, Shaken
+and Vengeance, a respawn widget and notifications. Settings are in SKSE Menu Framework.
 
 ## Forgotten Death and Raven's Toll
 - **Forgotten Death**: while you are down, the downed menu spends one to get you back up. Drunk while
@@ -90,8 +89,8 @@ the Toll, forgive the debt, remove Shaken, give Vengeance, a Forgotten Death or 
 - Recommended: Prisma UI (draws the downed screen and the respawn HUD; without it a simple window is used)
 
 ## Install
-Download the `Raven - A Death Overhaul` artifact from the latest successful Actions run and install it in MO2.
-The FOMOD asks for the patches. Patches marked ⚠ are for DLL-only mods: tick them by
+Install the archive with a mod manager (MO2 or Vortex); test builds are the `Raven - A Death Overhaul` artifact of
+each Actions run. The FOMOD asks for the patches. Patches marked ⚠ are for DLL-only mods: tick them by
 hand. Enable `Raven.esp`, plus `Raven - Campfire.esp` and `Raven - CoMAP.esp` if installed (after `Raven.esp`).
 
 ## Compatibility
