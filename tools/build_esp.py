@@ -121,6 +121,14 @@ class FormIds:
     BONFIRE_LEVEL_UP = 0x01000844
     """RavenBonfireLevelUp: 1 while the player has enough experience for a new level, which shows Level up.
     0x843 (RavenBonfireBed, the bedroll of v0.53) is no longer used."""
+    CRAFTING_FIRE = 0x01000845
+    """RavenCraftingFire: crafting keyword of the fire menu's Craft station; the fire recipes use it as their bench."""
+    BONFIRE_CRAFT = 0x01000846
+    """RavenBonfireCraft: invisible kneeling crafting station placed at Raven's Fire while you craft there."""
+    RECIPE_FIRE = 0x01000847
+    """Forgotten Death at Raven's Fire (Craft)."""
+    RECIPE_RETREAT_FIRE = 0x01000848
+    """Raven Retreat at Raven's Fire (Craft)."""
     CAMPFIRE_LOGS_MODEL = 'Clutter\\WoodFires\\Campfire01Off.nif'
     """Model of the vanilla Campfire01Off static, read from Skyrim.esm (STAT 0x35F4C, OBND -104 -102 -2 92 93 60)."""
 
@@ -257,7 +265,7 @@ class RavenPlugin(Writer):
         """TES4: ESL flag, one master."""
         sub, z = self.sub, self.zstring
         return self.record('TES4', 0, [
-            sub('HEDR', struct.pack('<fII', 1.71, 82, 0x845)),
+            sub('HEDR', struct.pack('<fII', 1.71, 87, 0x849)),
             sub('CNAM', z('Mognatti')),
             sub('SNAM', z('Raven - A Death Overhaul')),
             sub('MAST', z('Skyrim.esm')), sub('DATA', struct.pack('<Q', 0)),
@@ -788,6 +796,31 @@ class RavenPlugin(Writer):
             sub('FNAM', struct.pack('<f', 2.0)),
         ])
 
+    FURNITURE_SPECIAL = 0x0006E9C7
+    IS_KNEELING = 0x000E8E4F
+    INVISIBLE_POT_MODEL = 'Furniture\\SmallCookingPotNoHandleInv.nif'
+    """Model of the vanilla CraftingCookingPotInvisible (FURN 0x10BFE3): invisible, with one kneeling marker."""
+
+    def bonfire_craft(self):
+        """RavenBonfireCraft: an invisible kneeling Create Object station with the RavenCraftingFire keyword, so its
+        menu lists only the recipes made at Raven's Fire (the furniture data of CraftingCookingPotInvisible)."""
+        sub, z, u32 = self.sub, self.zstring, self.u32
+        keywords = (self.FURNITURE_SPECIAL, self.IS_KNEELING, FormIds.CRAFTING_FIRE)
+        return self.record('FURN', FormIds.BONFIRE_CRAFT, [
+            sub('EDID', z('RavenBonfireCraft')),
+            sub('OBND', struct.pack('<6h', -32, -10, -34, 32, 64, 64)),
+            sub('FULL', z("Raven's Fire")),
+            sub('MODL', z(self.INVISIBLE_POT_MODEL)),
+            sub('KSIZ', u32(len(keywords))),
+            sub('KWDA', struct.pack(f'<{len(keywords)}I', *keywords)),
+            sub('PNAM', u32(0)),
+            sub('FNAM', struct.pack('<H', 2)),
+            sub('KNAM', u32(0x00013794)),
+            sub('MNAM', u32(0x40000001)),
+            sub('WBDT', bytes([1, 0xFF])),
+            sub('FNPR', struct.pack('<HH', 1, 2)),
+        ])
+
     BONFIRE_BUTTONS = [
         ('Rest', FormIds.BONFIRE_REST_COST, 1.0),
         ('Rest (1 Raven Retreat)', FormIds.BONFIRE_REST_COST, 2.0),
@@ -797,7 +830,7 @@ class RavenPlugin(Writer):
         ('Ease the Toll (1 dragon soul)', FormIds.BONFIRE_TOLL_COST, 2.0),
     ]
     """Menu buttons 0 to 5 with the cost global and value that shows each; button 6 is Cook (Campfire patch), 7 Level up
-    (when a level is due), 8 Leave.
+    (when a level is due), 8 Craft, 9 Leave.
     Show() returns the button's own index even when others are hidden."""
 
     def bonfire_menu(self):
@@ -821,6 +854,7 @@ class RavenPlugin(Writer):
         subs.append(self.global_is(self.OPERATOR_EQUAL, FormIds.BONFIRE_COOK, 1.0))
         subs.append(sub('ITXT', z('Level up')))
         subs.append(self.global_is(self.OPERATOR_EQUAL, FormIds.BONFIRE_LEVEL_UP, 1.0))
+        subs.append(sub('ITXT', z('Craft')))
         subs.append(sub('ITXT', z('Leave')))
         return self.record('MESG', FormIds.BONFIRE_MENU, subs)
 
@@ -848,7 +882,8 @@ class RavenPlugin(Writer):
     def build(self):
         """The whole plugin."""
         group = self.group
-        body = group('KYWD', [self.record('KYWD', FormIds.NO_BENCH, [self.sub('EDID', self.zstring('RavenNoBench'))])])
+        body = group('KYWD', [self.record('KYWD', FormIds.NO_BENCH, [self.sub('EDID', self.zstring('RavenNoBench'))]),
+                              self.record('KYWD', FormIds.CRAFTING_FIRE, [self.sub('EDID', self.zstring('RavenCraftingFire'))])])
         body += group('GLOB', [self.global_short(FormIds.TOLL, 'RavenToll', 0),
                                self.global_short(FormIds.TOLL_LIMIT, 'RavenTollLimit', 3),
                                self.global_short(FormIds.DEBT, 'RavenDebt', 0, b'l'),
@@ -863,10 +898,14 @@ class RavenPlugin(Writer):
         body += group('SPEL', [self.shaken(), self.price(), self.vengeance()] + self.wounds())
         body += group('ACTI', [self.bonfire()])
         body += group('LIGH', [self.bonfire_light()])
+        body += group('FURN', [self.bonfire_craft()])
         body += group('CONT', [self.backpack()])
         body += group('ALCH', [self.forgotten_death(), self.raven_retreat()])
         body += group('COBJ', [self.recipe(FormIds.RECIPE_COOKPOT, 'RavenRecipeForgottenDeathCookpot', FormIds.CRAFTING_COOKPOT),
                                self.recipe(FormIds.RECIPE_RETREAT, 'RavenRecipeRavenRetreatCookpot', FormIds.CRAFTING_COOKPOT,
+                                           self.RETREAT_RECIPE_ITEMS, FormIds.RAVEN_RETREAT),
+                               self.recipe(FormIds.RECIPE_FIRE, 'RavenRecipeForgottenDeathFire', FormIds.CRAFTING_FIRE),
+                               self.recipe(FormIds.RECIPE_RETREAT_FIRE, 'RavenRecipeRavenRetreatFire', FormIds.CRAFTING_FIRE,
                                            self.RETREAT_RECIPE_ITEMS, FormIds.RAVEN_RETREAT)])
         body += group('LVLI', self.loot_lists())
         branches, topics = self.priest_topics()

@@ -11,7 +11,7 @@ and Vengeance, a respawn widget and notifications. Settings are in SKSE Menu Fra
 ## Forgotten Death and Raven's Toll
 - **Forgotten Death**: while you are down, the downed menu spends one to get you back up. Drunk while
   standing, it eases the Toll by 1 and does nothing else, or only works when down (menu option).
-  Recipe: 1 Charred Skeever Hide, 1 Mudcrab Chitin and 1 Hawk Feathers, at a cooking pot, or in
+  Recipe: 1 Charred Skeever Hide, 1 Mudcrab Chitin and 1 Hawk Feathers, at a cooking pot or Raven's Fire (Craft), or in
   Campfire's survival crafting with the Campfire patch.
   It also turns up on dead draugr (from any mod), necromancers and conjurers (5%), in draugr boss chests
   (25%) and in the stock of shady merchants (50% per restock): Babette, Grave Concoctions, The Hag's Cure,
@@ -33,7 +33,7 @@ and Vengeance, a respawn widget and notifications. Settings are in SKSE Menu Fra
   dungeon or the edge of a town. A new place counts after 5 seconds in it. Fast travel or carriage saves
   the arrival point.
 - **Checkpoint**: use a **Raven Retreat** (an unlit campfire; 1 Firewood, 1 Hagraven Feathers and 1 Charcoal at a
-  cooking pot, or Campfire crafting with its patch; found like Forgotten Death; recipe and chances on the Loot page) or press the checkpoint key (unbound by default) to mark where you stand. The key uses up
+  cooking pot or Raven's Fire, or Campfire crafting with its patch; found like Forgotten Death; recipe and chances on the Loot page) or press the checkpoint key (unbound by default) to mark where you stand. The key uses up
   a Raven Retreat too, unless free checkpoints are on in the menu. Not while in combat or on a horse.
   **Raven's Fire**, a green fire, marks the spot (you kneel to lay it; off in the menu). The key does nothing in
   menus or while typing. With Campfire, resting at a fire (sitting or waiting; not a bed, workbench or task like digging) also sets it, free, with no Raven's Fire on top.
@@ -41,7 +41,7 @@ and Vengeance, a respawn widget and notifications. Settings are in SKSE Menu Fra
 - **Raven's Fire**: activate it to **rest** (fills Health, Magicka and Stamina, clears injuries and needs with
   those patches; once per checkpoint, then the flame burns low) or **ease the Toll** to 0. Costs in the menu: rest
   is free, a Raven Retreat (default), gold or a dragon soul; the Toll costs the temple's price in gold (default) or
-  a dragon soul. Not in combat. **Level up** there when a level is due, without sleeping (also in Survival Mode). With Campfire you can also **cook** there and it counts as a Campfire fire; with
+  a dragon soul. Not in combat. **Level up** there when a level is due, without sleeping (also in Survival Mode), and **craft** Forgotten Death and Raven Retreat. With Campfire you can also **cook** there and it counts as a Campfire fire; with
   Survival Mode Improved it warms you.
 - Respawn choices: **Last bed** (bed or Raven Retreat), **Checkpoint** (fire or Raven Retreat) and
   **Checkpoint or last bed** (any of them); the newest wins.

@@ -557,7 +557,7 @@ Function CheckCheckpointQuest()
 EndFunction
 
 Function OpenBonfire(ObjectReference akFire)
-{Activating Raven's Fire (RavenBonfire): the RavenBonfireMenu message box. Rest (iBonfireRest: 0 off, 1 free, 2 a Raven Retreat, 3 level x fBonfireRestGoldPerLevel gold, 4 a dragon soul) fills Health, Magicka and Stamina, clears injuries and restores needs with those patches, once per checkpoint. Ease the Toll (iBonfireToll: 0 off, 1 the temple's price in gold, 2 a dragon soul) sets the Toll to 0. Cook (Campfire patch) opens Campfire's cooking menu. Level up (when a level is due) opens the skills menu without sleeping, also in Survival Mode. Not in combat or while down.}
+{Activating Raven's Fire (RavenBonfire): the RavenBonfireMenu message box. Rest (iBonfireRest: 0 off, 1 free, 2 a Raven Retreat, 3 level x fBonfireRestGoldPerLevel gold, 4 a dragon soul) fills Health, Magicka and Stamina, clears injuries and restores needs with those patches, once per checkpoint. Ease the Toll (iBonfireToll: 0 off, 1 the temple's price in gold, 2 a dragon soul) sets the Toll to 0. Cook (Campfire patch) opens Campfire's cooking menu. Level up (when a level is due) opens the skills menu without sleeping, also in Survival Mode. Craft makes a Forgotten Death or a Raven Retreat (BonfireCraft). Not in combat or while down.}
 	Actor player = Game.GetPlayer()
 	If bDowned || player.IsBleedingOut()
 		Return
@@ -608,7 +608,31 @@ Function OpenBonfire(ObjectReference akFire)
 	ElseIf choice == 7
 		RavenNative.Log("Level up at Raven's Fire", 1)
 		RavenNative.OpenLevelUp()
+	ElseIf choice == 8
+		BonfireCraft(akFire)
 	EndIf
+EndFunction
+
+Function BonfireCraft(ObjectReference akFire)
+{Craft at the fire: places RavenBonfireCraft (an invisible kneeling station whose menu lists the Forgotten Death and Raven Retreat recipes) and removes it once you leave the menu.}
+	Furniture station = Game.GetFormFromFile(0x00000846, "Raven.esp") as Furniture
+	If !station || !akFire
+		Return
+	EndIf
+	ObjectReference spot = akFire.PlaceAtMe(station)
+	If !spot
+		Return
+	EndIf
+	Utility.Wait(0.2)
+	spot.Activate(Game.GetPlayer())
+	Utility.Wait(0.5)
+	While spot.IsFurnitureInUse()
+		Utility.Wait(0.5)
+	EndWhile
+	Utility.Wait(0.5)
+	spot.Disable()
+	spot.Delete()
+	RavenNative.Log("Crafted at Raven's Fire", 1)
 EndFunction
 
 Bool Function PayAtFire(Int aiKind, Int aiGold)

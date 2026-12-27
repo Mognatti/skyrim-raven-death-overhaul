@@ -13,7 +13,7 @@ namespace Raven
 
 	void Crafting::FindStations()
 	{
-		s_stations = { "cooking pot" };
+		s_stations = { "cooking pot", "Raven's Fire (Craft)" };
 		constexpr auto kCampfirePatch = "Raven - Campfire.esp"sv;
 		auto*          data = RE::TESDataHandler::GetSingleton();
 		if (data && (data->LookupLoadedLightModByName(kCampfirePatch) || data->LookupLoadedModByName(kCampfirePatch))) {
