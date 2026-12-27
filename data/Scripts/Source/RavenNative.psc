@@ -90,6 +90,9 @@ Bool Function IsWeaponSheathed(Actor akActor) global native
 Function CleanStrayFires(ObjectReference akCheckpoint) global native
 {Removes pieces of Raven's Fire left in the loaded cells by an older checkpoint, keeping those next to akCheckpoint (all of them when None).}
 
+Bool Function UndeathTakesFall() global native
+{With the Undeath patch: True when the lich's phylactery is ready to take this fall, so Raven stays out of it.}
+
 Bool Function CanLevelUp() global native
 {Whether the player has enough experience for a new level.}
 

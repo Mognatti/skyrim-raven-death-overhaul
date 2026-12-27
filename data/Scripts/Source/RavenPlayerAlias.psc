@@ -801,12 +801,16 @@ Event OnHit(ObjectReference akAggressor, Form akSource, Projectile akProjectile,
 EndEvent
 
 Event OnEnterBleedout()
-{Companions can win only if you were in combat when you fell or enemies show up while you are down.}
+{Companions can win only if you were in combat when you fell or enemies show up while you are down. With the Undeath patch, a fall the phylactery takes is left to Undeath.}
 	If bDowned
 		Return
 	EndIf
 	If !RavenNative.GetBool("bEnabled")
 		RavenNative.Log("Bleedout ignored: Raven is disabled in the menu", 1)
+		Return
+	EndIf
+	If RavenNative.UndeathTakesFall()
+		RavenNative.Log("Bleedout left to Undeath: the phylactery is ready", 1)
 		Return
 	EndIf
 	bDowned = True

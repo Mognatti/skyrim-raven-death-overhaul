@@ -8,7 +8,8 @@ namespace Raven
 	/// in Data (MO2's virtual folder included) and the mod it patches is loaded, so the core never calls a script
 	/// that is not there. A patch with no file (Campfire) is a plugin of its own whose master is the other mod: it
 	/// counts as installed when that plugin is loaded. A patch for a mod that is only an SKSE plugin (My Precious)
-	/// ships a marker file and needs that DLL loaded.
+	/// ships a marker file and needs that DLL loaded; so does a patch handled by the plugin alone (Undeath), which needs
+	/// the other mod's plugin.
 	class Patches
 	{
 	public:
@@ -29,10 +30,11 @@ namespace Raven
 		static constexpr std::string_view kCampfire = "campfire";
 		static constexpr std::string_view kMyPrecious = "myprecious";
 		static constexpr std::string_view kComap = "comap";
+		static constexpr std::string_view kUndeath = "undeath";
 
 		static void Detect();
 
-		/// @brief Whether the patch with this id (smi, bnb, campfire, myprecious, comap) is installed and its mod is loaded.
+		/// @brief Whether the patch with this id (smi, bnb, campfire, myprecious, comap, undeath) is installed and its mod is loaded.
 		static bool Has(std::string_view a_id);
 
 		/// @brief The display name of a patch, for the menu.
@@ -46,12 +48,13 @@ namespace Raven
 		static bool DllLoaded(std::string_view a_dll);
 
 	private:
-		static constexpr std::array<Patch, 5> kPatches{ {
+		static constexpr std::array<Patch, 6> kPatches{ {
 			{ kSmi, "Survival Mode Improved", "Scripts/RavenPatchSMI.pex", "SurvivalModeImproved.esp" },
 			{ kBnb, "Blade and Blunt", "Scripts/RavenPatchBnB.pex", "BladeAndBlunt.esp" },
 			{ kCampfire, "Campfire", "Scripts/RavenPatchCampfire.pex", "Raven - Campfire.esp" },
 			{ kMyPrecious, "My Precious...es - Multiple Rings", "SKSE/Plugins/Raven/Patches/MyPreciouses.ini", "MyPreciouses.dll" },
 			{ kComap, "CoMAP", "Scripts/RavenPatchCoMAP.pex", "Raven - CoMAP.esp" },
+			{ kUndeath, "Undeath", "SKSE/Plugins/Raven/Patches/Undeath.ini", "Undeath.esp" },
 		} };
 
 		static inline std::array<bool, kPatches.size()> s_found{};

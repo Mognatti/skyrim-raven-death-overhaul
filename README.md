@@ -100,6 +100,7 @@ Raven works alone. FOMOD patches:
 - **[Campfire](https://www.nexusmods.com/skyrimspecialedition/mods/667)**: Forgotten Death and Raven Retreat recipes in its crafting; sitting or waiting at any fire (not in a bed) sets your checkpoint; cooking at Raven's Fire, which counts as a Campfire fire.
 - **[CoMAP](https://www.nexusmods.com/skyrimspecialedition/mods/56123)**: the checkpoint on the world map with its campfire icon (Skyrim's own map, not interiors or Solstheim).
 - **[SVG and PNG Icon Injector](https://www.nexusmods.com/skyrimspecialedition/mods/196710)**: a campfire icon for Raven Retreat in the inventory.
+- **[Undeath](https://www.nexusmods.com/skyrimspecialedition/mods/6180)**: a lich's phylactery takes the fall when it is ready (once per day); Raven stays out of it.
 - **[My Precious...es](https://www.nexusmods.com/skyrimspecialedition/mods/180015)**: all rings count as worn when you fall (it can't tell Raven which are worn).
 - **[Dynamic Bottle Liquids SE](https://www.nexusmods.com/skyrimspecialedition/mods/199666)**: moving liquid with glowing green streaks in the Raven vial.
 - **[Ultimate Animated Potions NG](https://www.nexusmods.com/skyrimspecialedition/mods/97674)**: the bottle in your hand while drinking.

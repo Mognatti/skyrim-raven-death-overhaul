@@ -14,6 +14,7 @@
 #include "game/LevelUp.h"
 #include "game/Patches.h"
 #include "game/Toll.h"
+#include "game/Undeath.h"
 #include "ui/DownedMenu.h"
 #include "ui/Hud.h"
 #include "ui/Notify.h"
@@ -105,6 +106,8 @@ namespace Raven
 
 		void CleanStrayFires(RE::StaticFunctionTag*, RE::TESObjectREFR* a_checkpoint) { FireCleanup::Run(a_checkpoint); }
 
+		bool UndeathTakesFall(RE::StaticFunctionTag*) { return Undeath::TakesFall(); }
+
 		bool CanLevelUp(RE::StaticFunctionTag*) { return LevelUp::Available(); }
 		void OpenLevelUp(RE::StaticFunctionTag*) { LevelUp::Open(); }
 
@@ -175,6 +178,7 @@ namespace Raven
 		a_vm->RegisterFunction("SheatheWeapon"sv, kClass, SheatheWeapon);
 		a_vm->RegisterFunction("IsWeaponSheathed"sv, kClass, IsWeaponSheathed);
 		a_vm->RegisterFunction("CanLevelUp"sv, kClass, CanLevelUp);
+		a_vm->RegisterFunction("UndeathTakesFall"sv, kClass, UndeathTakesFall);
 		a_vm->RegisterFunction("CleanStrayFires"sv, kClass, CleanStrayFires);
 		a_vm->RegisterFunction("OpenLevelUp"sv, kClass, OpenLevelUp);
 		a_vm->RegisterFunction("SetBackpack"sv, kClass, SetBackpack, true);

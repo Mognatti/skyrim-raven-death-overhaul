@@ -6,6 +6,7 @@
 #include "game/Crafting.h"
 #include "game/Hands.h"
 #include "game/Toll.h"
+#include "game/Undeath.h"
 #include "ui/DownedMenu.h"
 
 namespace Raven
@@ -71,6 +72,10 @@ namespace Raven
 	{
 		auto* player = RE::PlayerCharacter::GetSingleton();
 		if (!a_event || !player || a_event->actor.get() != player || !Settings::GetBool(Key::bEnabled) || DownedMenu::IsVisible()) {
+			return RE::BSEventNotifyControl::kContinue;
+		}
+		if (Undeath::TakesFall()) {
+			Log::Info("Fall left to Undeath: the phylactery is ready");
 			return RE::BSEventNotifyControl::kContinue;
 		}
 		Hands::Remember();
