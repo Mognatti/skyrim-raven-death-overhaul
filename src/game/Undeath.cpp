@@ -8,6 +8,7 @@ namespace Raven
 		constexpr auto kPlugin = "Undeath.esp"sv;
 		constexpr RE::FormID kTrackingQuest = 0x014F8E;  ///< NecroTrackingQuest
 		constexpr RE::FormID kRegenTimer = 0x3326D2;     ///< NecroPerkPhylacteryRegenTimer: the game day the phylactery works again
+		constexpr RE::FormID kRegenPerk = 0x3326D5;      ///< NecroPhylacteryRegenPerk
 
 		/// @brief Whether a reference alias of a_quest holds a_player.
 		bool InAlias(RE::TESQuest* a_quest, RE::PlayerCharacter* a_player)
@@ -33,9 +34,10 @@ namespace Raven
 		auto* calendar = RE::Calendar::GetSingleton();
 		auto* quest = data ? data->LookupForm<RE::TESQuest>(kTrackingQuest, kPlugin) : nullptr;
 		auto* timer = data ? data->LookupForm<RE::TESGlobal>(kRegenTimer, kPlugin) : nullptr;
-		if (!player || !calendar || !quest || !timer) {
+		auto* perk = data ? data->LookupForm<RE::BGSPerk>(kRegenPerk, kPlugin) : nullptr;
+		if (!player || !calendar || !quest || !timer || !perk) {
 			return false;
 		}
-		return timer->value < calendar->GetDaysPassed() && InAlias(quest, player);
+		return player->HasPerk(perk) && timer->value < calendar->GetDaysPassed() && InAlias(quest, player);
 	}
 }

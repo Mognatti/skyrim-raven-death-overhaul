@@ -154,7 +154,7 @@ Requires: https://www.nexusmods.com/skyrimspecialedition/mods/196710</descriptio
 							</typeDescriptor>
 						</plugin>
 						<plugin name="Undeath">
-							<description>A lich's phylactery takes the fall when it is ready (once per day): Raven stays out of it.
+							<description>The falls a lich's phylactery covers go to Undeath (once a day, or every time with Classical Lichdom); Raven stays out of them.
 
 Requires: https://www.nexusmods.com/skyrimspecialedition/mods/6180</description>
 							<files>
