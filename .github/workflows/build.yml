@@ -16,12 +16,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # history, to compare when each script and its compiled .pex last changed
+      # The .pex files are compiled by hand and committed: a script source changed in a later commit than its .pex
+      # means the mod would ship the old script.
+      - name: Check that every compiled script is up to date
+        run: |
+          stale=0
+          while IFS= read -r psc; do
+            pex="$(dirname "$(dirname "$psc")")/$(basename "$psc" .psc).pex"
+            src=$(git log -1 --format=%ct -- "$psc")
+            bin=$(git log -1 --format=%ct -- "$pex")
+            if [ -z "$bin" ] || [ "$src" -gt "$bin" ]; then
+              echo "::error file=$psc::$pex is older than its source: compile it and commit the .pex"
+              stale=1
+            fi
+          done < <(git ls-files 'data/Scripts/Source/*.psc' 'optional/*/Scripts/Source/*.psc')
+          exit $stale
       - name: Build and run the core tests
         run: |
           g++ -std=c++23 -Wall -Wextra -Werror -Iinclude tests/core_tests.cpp src/core/*.cpp -o core_tests
           ./core_tests
 
   build:
+    needs: core-tests
     runs-on: windows-latest
     permissions:
       contents: write  # push the version tag
