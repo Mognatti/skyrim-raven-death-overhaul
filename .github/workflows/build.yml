@@ -168,7 +168,6 @@ jobs:
           Copy-Item -Recurse "optional/Blade and Blunt patch" "$out/bnb"
           Copy-Item -Recurse "optional/Survival Mode Improved patch" "$out/smi"
           Copy-Item -Recurse "optional/My Precious patch" "$out/myprecious"
-          Copy-Item -Recurse "optional/CoMAP patch" "$out/comap"
           Copy-Item -Recurse "optional/Inventory icon patch" "$out/icon"
           Copy-Item -Recurse "optional/Undeath patch" "$out/undeath"
           foreach ($pair in @(@("core", "uap"), @("dbl", "uap-dbl"))) {

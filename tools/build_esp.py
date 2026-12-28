@@ -1,11 +1,9 @@
 """Builds data/Raven.esp (ESL-flagged) from scratch, and the patch plugins.
 
-Run: python3 tools/build_esp.py [--data path/to/Skyrim Special Edition/Data]
-Raven - CoMAP.esp is only rebuilt with --data: it carries copies of two Update.esm records.
+Run: python3 tools/build_esp.py
 """
 import pathlib
 import struct
-import sys
 import zlib
 
 
@@ -129,6 +127,15 @@ class FormIds:
     """Forgotten Death at Raven's Fire (Craft)."""
     RECIPE_RETREAT_FIRE = 0x01000848
     """Raven Retreat at Raven's Fire (Craft)."""
+    RAVEN_RETURN = 0x01000849
+    """RavenReturn: a hagraven feather that takes you back to your checkpoint when used."""
+    RETURN_EFFECT = 0x0100084A
+    """Raven's Return's effect: shows the description and the sound, the alias script moves the player."""
+    RECIPE_RETURN = 0x0100084B
+    """Raven's Return at the cooking pot."""
+    RECIPE_RETURN_FIRE = 0x0100084C
+    """Raven's Return at Raven's Fire (Craft)."""
+    BONE_MEAL = 0x00034CDD
     CAMPFIRE_LOGS_MODEL = 'Clutter\\WoodFires\\Campfire01Off.nif'
     """Model of the vanilla Campfire01Off static, read from Skyrim.esm (STAT 0x35F4C, OBND -104 -102 -2 92 93 60)."""
 
@@ -244,6 +251,7 @@ class RavenPlugin(Writer):
 
     RECIPE_ITEMS = [(FormIds.CHARRED_SKEEVER_HIDE, 1), (FormIds.MUDCRAB_CHITIN, 1), (FormIds.HAWK_FEATHERS, 1)]
     RETREAT_RECIPE_ITEMS = [(FormIds.FIREWOOD, 1), (FormIds.HAGRAVEN_FEATHERS, 1), (FormIds.CHARCOAL, 1)]
+    RETURN_RECIPE_ITEMS = [(FormIds.HAGRAVEN_FEATHERS, 1), (FormIds.BONE_MEAL, 1)]
     ALIAS_ESSENTIAL = 0x40
     ALIAS_OPTIONAL_RESERVED = 0x0202
     ALIAS_FORCED_PLAYER = 0x14
@@ -265,7 +273,7 @@ class RavenPlugin(Writer):
         """TES4: ESL flag, one master."""
         sub, z = self.sub, self.zstring
         return self.record('TES4', 0, [
-            sub('HEDR', struct.pack('<fII', 1.71, 87, 0x849)),
+            sub('HEDR', struct.pack('<fII', 1.71, 91, 0x84D)),
             sub('CNAM', z('Mognatti')),
             sub('SNAM', z('Raven - A Death Overhaul')),
             sub('MAST', z('Skyrim.esm')), sub('DATA', struct.pack('<Q', 0)),
@@ -509,8 +517,10 @@ class RavenPlugin(Writer):
             self.toll_above_zero(),
         ])
 
-    def retreat_effect(self):
-        """Script effect with no script, like the Forgotten Death's: self, fire and forget, with the soul trap sound."""
+    def retreat_effect(self, form_id=FormIds.RETREAT_EFFECT, editor_id='RavenRetreatEffect', name='Raven Retreat',
+                       description='Marks this place as your checkpoint. Not in combat.'):
+        """Script effect with no script, like the Forgotten Death's: self, fire and forget, with the soul trap sound.
+        Raven Retreat's by default; Raven's Return passes its own."""
         data = bytearray(152)
         layout = [
             ('flags: no duration, magnitude, area', '<I', 0x00, 0x200 | 0x400 | 0x800),
@@ -526,12 +536,12 @@ class RavenPlugin(Writer):
         for _field, fmt, offset, value in layout:
             struct.pack_into(fmt, data, offset, value)
         sub, z = self.sub, self.zstring
-        return self.record('MGEF', FormIds.RETREAT_EFFECT, [
-            sub('EDID', z('RavenRetreatEffect')),
-            sub('FULL', z('Raven Retreat')),
+        return self.record('MGEF', form_id, [
+            sub('EDID', z(editor_id)),
+            sub('FULL', z(name)),
             sub('DATA', bytes(data)),
             sub('SNDD', struct.pack('<II', 5, FormIds.FD_HIT_SOUND)),
-            sub('DNAM', z('Marks this place as your checkpoint. Not in combat.')),
+            sub('DNAM', z(description)),
         ])
 
     def raven_retreat(self):
@@ -547,6 +557,25 @@ class RavenPlugin(Writer):
             sub('DATA', struct.pack('<f', 0.1)),
             sub('ENIT', struct.pack('<IIIII', 50, 0x00001, 0, 0, 0)),
             sub('EFID', u32(FormIds.RETREAT_EFFECT)),
+            sub('EFIT', struct.pack('<fII', 0.0, 0, 0)),
+        ])
+
+    HAG_FEATHERS_MODEL = 'Clutter\\Ingredients\\HagFeathers.nif'
+    """Model of the vanilla Hagraven Feathers (INGR 0x3AD66, OBND -9 -11 -1 9 11 1)."""
+
+    def raven_return(self):
+        """The return item: the vanilla Hagraven Feathers model, used like a potion."""
+        sub, z, u32 = self.sub, self.zstring, self.u32
+        return self.record('ALCH', FormIds.RAVEN_RETURN, [
+            sub('EDID', z('RavenReturn')),
+            sub('OBND', struct.pack('<6h', -9, -11, -1, 9, 11, 1)),
+            sub('FULL', z("Raven's Return")),
+            sub('MODL', z(self.HAG_FEATHERS_MODEL)),
+            sub('YNAM', u32(FormIds.ITM_POTION_UP)),
+            sub('ZNAM', u32(FormIds.ITM_POTION_DOWN)),
+            sub('DATA', struct.pack('<f', 0.1)),
+            sub('ENIT', struct.pack('<IIIII', 75, 0x00001, 0, 0, 0)),
+            sub('EFID', u32(FormIds.RETURN_EFFECT)),
             sub('EFIT', struct.pack('<fII', 0.0, 0, 0)),
         ])
 
@@ -894,19 +923,25 @@ class RavenPlugin(Writer):
                                self.global_short(FormIds.BONFIRE_COOK, 'RavenBonfireCook', 0),
                                self.global_short(FormIds.BONFIRE_LEVEL_UP, 'RavenBonfireLevelUp', 0)])
         body += group('MGEF', [self.forgotten_death_effect()] + self.shaken_effects() + [self.price_effect()]
-                      + self.vengeance_effects() + self.wound_effects() + [self.retreat_effect()])
+                      + self.vengeance_effects() + self.wound_effects() + [self.retreat_effect(),
+                      self.retreat_effect(FormIds.RETURN_EFFECT, 'RavenReturnEffect', "Raven's Return",
+                                          'Takes you back to your checkpoint. Not in combat.')])
         body += group('SPEL', [self.shaken(), self.price(), self.vengeance()] + self.wounds())
         body += group('ACTI', [self.bonfire()])
         body += group('LIGH', [self.bonfire_light()])
         body += group('FURN', [self.bonfire_craft()])
         body += group('CONT', [self.backpack()])
-        body += group('ALCH', [self.forgotten_death(), self.raven_retreat()])
+        body += group('ALCH', [self.forgotten_death(), self.raven_retreat(), self.raven_return()])
         body += group('COBJ', [self.recipe(FormIds.RECIPE_COOKPOT, 'RavenRecipeForgottenDeathCookpot', FormIds.CRAFTING_COOKPOT),
                                self.recipe(FormIds.RECIPE_RETREAT, 'RavenRecipeRavenRetreatCookpot', FormIds.CRAFTING_COOKPOT,
                                            self.RETREAT_RECIPE_ITEMS, FormIds.RAVEN_RETREAT),
                                self.recipe(FormIds.RECIPE_FIRE, 'RavenRecipeForgottenDeathFire', FormIds.CRAFTING_FIRE),
                                self.recipe(FormIds.RECIPE_RETREAT_FIRE, 'RavenRecipeRavenRetreatFire', FormIds.CRAFTING_FIRE,
-                                           self.RETREAT_RECIPE_ITEMS, FormIds.RAVEN_RETREAT)])
+                                           self.RETREAT_RECIPE_ITEMS, FormIds.RAVEN_RETREAT),
+                               self.recipe(FormIds.RECIPE_RETURN, 'RavenRecipeRavenReturnCookpot', FormIds.CRAFTING_COOKPOT,
+                                           self.RETURN_RECIPE_ITEMS, FormIds.RAVEN_RETURN),
+                               self.recipe(FormIds.RECIPE_RETURN_FIRE, 'RavenRecipeRavenReturnFire', FormIds.CRAFTING_FIRE,
+                                           self.RETURN_RECIPE_ITEMS, FormIds.RAVEN_RETURN)])
         body += group('LVLI', self.loot_lists())
         branches, topics = self.priest_topics()
         body += group('DIAL', [topics, self.revive_topic()])
@@ -939,6 +974,7 @@ class CampfirePatch(Writer):
     """Model of the vanilla CraftingCookingPotInvisible (FURN 0x10BFE3): invisible, with one kneeling marker."""
     RECIPE = 0x04000800
     RETREAT_RECIPE = 0x04000801
+    RETURN_RECIPE = 0x04000803
     COOK = 0x04000802
 
     def cook(self):
@@ -965,7 +1001,7 @@ class CampfirePatch(Writer):
         """The whole patch."""
         sub, z, u32 = self.sub, self.zstring, self.u32
         header = self.record('TES4', 0, [
-            sub('HEDR', struct.pack('<fII', 1.71, 3, 0x803)),
+            sub('HEDR', struct.pack('<fII', 1.71, 4, 0x804)),
             sub('CNAM', z('Mognatti')),
             sub('SNAM', z('Raven - A Death Overhaul: recipes for Campfire, and cooking at the Raven\'s Fire')),
             sub('MAST', z('Skyrim.esm')), sub('DATA', struct.pack('<Q', 0)),
@@ -978,100 +1014,16 @@ class CampfirePatch(Writer):
             raven.recipe(self.RECIPE, 'RavenRecipeForgottenDeathCampfire', self.CAMP_CRAFTING_SURVIVAL),
             raven.recipe(self.RETREAT_RECIPE, 'RavenRecipeRavenRetreatCampfire', self.CAMP_CRAFTING_SURVIVAL,
                          RavenPlugin.RETREAT_RECIPE_ITEMS, FormIds.RAVEN_RETREAT),
+            raven.recipe(self.RETURN_RECIPE, 'RavenRecipeRavenReturnCampfire', self.CAMP_CRAFTING_SURVIVAL,
+                         RavenPlugin.RETURN_RECIPE_ITEMS, FormIds.RAVEN_RETURN),
         ]
         return header + self.group('FURN', [self.cook()]) + self.group('COBJ', recipes)
-
-
-class CoMAPPatch(Writer):
-    """Raven - CoMAP.esp (ESL): one map marker, initially disabled, that RavenPatchCoMAP moves onto the checkpoint.
-
-    The marker is a persistent reference in Tamriel's persistent cell, so the plugin carries the winning Tamriel WRLD
-    (0x3C, from Update.esm) and that CELL (0xD74, from Update.esm), as xEdit copies them: unchanged, without the
-    large-reference (RNAM) and offset (OFST) subrecords. Its icon is CoMAP's CampfireMarker, set in
-    Data/MapMarkers/Raven - CoMAP.json; without Map Marker Framework it shows the vanilla camp icon (type 5).
-    """
-
-    TAMRIEL = 0x3C
-    TAMRIEL_PERSISTENT_CELL = 0xD74
-    MAP_MARKER = 0x10
-    MARKER = 0x02000800
-    MARKER_TYPE_CAMP = 5
-    FLAG_PERSISTENT = 0x400
-    FLAG_INITIALLY_DISABLED = 0x800
-    FLAG_COMPRESSED = 0x40000
-    MARKER_VISIBLE = 0x01
-    DROPPED = (b'RNAM', b'OFST')
-
-    def __init__(self, data_folder):
-        self.update = (pathlib.Path(data_folder) / 'Update.esm').read_bytes()
-
-    @staticmethod
-    def find_record(plugin, kind, form_id):
-        """The bytes of a record of a plugin, header included, found by type and Form ID anywhere in its groups."""
-        p, end = 0, len(plugin)
-        while p < end:
-            tag = plugin[p:p + 4]
-            size = struct.unpack_from('<I', plugin, p + 4)[0]
-            if tag == b'GRUP':
-                p += 24
-                continue
-            if tag == kind.encode() and struct.unpack_from('<I', plugin, p + 12)[0] == form_id:
-                return plugin[p:p + 24 + size]
-            p += 24 + size
-        raise KeyError(f'{kind} {form_id:08X} not found')
-
-    def without(self, record, dropped):
-        """record, uncompressed, without the subrecords in dropped."""
-        flags = struct.unpack_from('<I', record, 8)[0]
-        data = record[24:]
-        if flags & self.FLAG_COMPRESSED:
-            data = zlib.decompress(data[4:])
-        kept, q = b'', 0
-        while q < len(data):
-            tag = data[q:q + 4]
-            size = struct.unpack_from('<H', data, q + 4)[0]
-            if tag not in dropped:
-                kept += data[q:q + 6 + size]
-            q += 6 + size
-        return record[:4] + struct.pack('<II', len(kept), flags & ~self.FLAG_COMPRESSED) + record[12:24] + kept
-
-    def marker(self):
-        """The map marker: persistent, initially disabled, visible once enabled, no fast travel."""
-        sub, z = self.sub, self.zstring
-        return self.record('REFR', self.MARKER, [
-            sub('NAME', self.u32(self.MAP_MARKER)),
-            sub('XMRK', b''),
-            sub('FNAM', bytes([self.MARKER_VISIBLE])),
-            sub('FULL', z("Raven's Checkpoint")),
-            sub('TNAM', bytes([self.MARKER_TYPE_CAMP, 0])),
-            sub('DATA', struct.pack('<6f', 0.0, 0.0, 0.0, 0.0, 0.0, 0.0)),
-        ], flags=self.FLAG_PERSISTENT | self.FLAG_INITIALLY_DISABLED)
-
-    def build(self):
-        """The whole patch."""
-        sub, z = self.sub, self.zstring
-        header = self.record('TES4', 0, [
-            sub('HEDR', struct.pack('<fII', 1.71, 3, 0x801)),
-            sub('CNAM', z('Mognatti')),
-            sub('SNAM', z("Raven - A Death Overhaul: the checkpoint on the map with CoMAP's campfire icon")),
-            sub('MAST', z('Skyrim.esm')), sub('DATA', struct.pack('<Q', 0)),
-            sub('MAST', z('Update.esm')), sub('DATA', struct.pack('<Q', 0)),
-        ], flags=0x200)
-        world = self.without(self.find_record(self.update, 'WRLD', self.TAMRIEL), self.DROPPED)
-        cell = self.find_record(self.update, 'CELL', self.TAMRIEL_PERSISTENT_CELL)
-        persistent = self.child_group(self.TAMRIEL_PERSISTENT_CELL, 8, [self.marker()])
-        cell_children = self.child_group(self.TAMRIEL_PERSISTENT_CELL, 6, [persistent])
-        world_children = self.child_group(self.TAMRIEL, 1, [cell + cell_children])
-        return header + self.group('WRLD', [world + world_children])
 
 
 if __name__ == '__main__':
     root = pathlib.Path(__file__).resolve().parent.parent
     plugins = [(RavenPlugin(), root / 'data' / 'Raven.esp'),
                (CampfirePatch(), root / 'optional' / 'Campfire patch' / 'Raven - Campfire.esp')]
-    if '--data' in sys.argv:
-        plugins.append((CoMAPPatch(sys.argv[sys.argv.index('--data') + 1]),
-                        root / 'optional' / 'CoMAP patch' / 'Raven - CoMAP.esp'))
     for plugin, out in plugins:
         out.parent.mkdir(parents=True, exist_ok=True)
         data = plugin.build()

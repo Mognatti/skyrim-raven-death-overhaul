@@ -104,9 +104,6 @@ Bool bSettingCheckpoint = False
 ; True while SetCheckpoint runs (it waits for the kneel), so a second key press or Raven Retreat does nothing.
 ; The checkpoint was set by resting at a fire already there (Campfire patch): no Raven's Fire is laid on top of it.
 Int iCheckpointQuestMode = 0
-Int iMapIconSynced = -1
-; What the CoMAP map icon was last set to: -1 unknown (resync), 0 hidden, else 1 + iCheckpointMoves.
-Int iCheckpointMoves = 0
 ; Counts checkpoint moves, so the map icon follows a new checkpoint.
 ; The iCheckpointQuest the checkpoint's quest runs with now (0 = not running).
 ; True once the player rested at this checkpoint's fire: one rest per checkpoint, and the flame burns low.
@@ -305,6 +302,13 @@ Event OnSleepStop(Bool abInterrupted)
 EndEvent
 
 Event OnObjectEquipped(Form akBaseObject, ObjectReference akReference)
+	Potion ravenReturn = Game.GetFormFromFile(0x00000849, "Raven.esp") as Potion
+	If akBaseObject && ravenReturn && akBaseObject == ravenReturn
+		If !ReturnToCheckpoint()
+			Game.GetPlayer().AddItem(ravenReturn, 1, True)
+		EndIf
+		Return
+	EndIf
 	If akBaseObject && RavenRetreat && akBaseObject == RavenRetreat
 		If !SetCheckpoint("Checkpoint set", True)
 			Game.GetPlayer().AddItem(RavenRetreat, 1, True)
@@ -404,7 +408,6 @@ Bool Function SetCheckpoint(String asTitle = "Checkpoint set", Bool abKneel = Fa
 	RavenNative.SetLatestRest(iLatestRest)
 	bBonfireRested = False
 	bCheckpointAtWorldFire = abAtWorldFire
-	iCheckpointMoves += 1
 	PlaceCheckpointMarker()
 	If kneeling
 		Utility.Wait(0.8)
@@ -417,6 +420,33 @@ Bool Function SetCheckpoint(String asTitle = "Checkpoint set", Bool abKneel = Fa
 	RavenNative.Log("Checkpoint set: " + LabelFor(kDestCheckpoint), 1)
 	RavenNative.Notify(asTitle, LabelFor(kDestCheckpoint), "checkpoint")
 	bSettingCheckpoint = False
+	Return True
+EndFunction
+
+Bool Function ReturnToCheckpoint()
+{Raven's Return: takes the player to the checkpoint after a fade. Not while down, in combat or on a horse, nor with no checkpoint. True when the player was moved; otherwise the item is given back.}
+	Actor player = Game.GetPlayer()
+	If bDowned || player.IsBleedingOut() || player.IsDead()
+		Return False
+	EndIf
+	If !HasMarker[kDestCheckpoint]
+		RavenNative.Notify("No checkpoint", "Mark one with a Raven Retreat first", "checkpoint")
+		Return False
+	EndIf
+	If player.IsInCombat()
+		RavenNative.Notify("Not now", "The Raven will not carry you away from a fight", "checkpoint")
+		Return False
+	EndIf
+	If player.IsOnMount()
+		RavenNative.Notify("Not now", "Get off your horse first", "checkpoint")
+		Return False
+	EndIf
+	Game.FadeOutGame(True, True, 0.5, 1.0)
+	Utility.Wait(0.5)
+	player.MoveTo(Markers[kDestCheckpoint])
+	Game.FadeOutGame(False, True, 0.5, 1.0)
+	RavenNative.Log("Raven's Return: back at " + LabelFor(kDestCheckpoint), 1)
+	RavenNative.Notify("Raven's Return", LabelFor(kDestCheckpoint), "checkpoint")
 	Return True
 EndFunction
 
@@ -506,22 +536,6 @@ Function CheckCheckpointMarker()
 	If iCheckpointLook != CheckpointLook()
 		PlaceCheckpointMarker()
 	EndIf
-EndFunction
-
-Function CheckMapIcon()
-{Every tick, with the CoMAP patch: keeps its map icon on the checkpoint (bCheckpointMapIcon), moved after each new checkpoint and set again after a load.}
-	If !RavenNative.HasPatch("comap")
-		Return
-	EndIf
-	Int want = 0
-	If HasMarker[kDestCheckpoint] && RavenNative.GetBool("bCheckpointMapIcon")
-		want = 1 + iCheckpointMoves
-	EndIf
-	If want == iMapIconSynced
-		Return
-	EndIf
-	RavenPatchCoMAP.Sync(Markers[kDestCheckpoint], want > 0)
-	iMapIconSynced = want
 EndFunction
 
 Function CheckCheckpointQuest()
@@ -800,7 +814,6 @@ Event OnUpdate()
 	CheckCheckpointMarker()
 	CheckStrayFires(player)
 	CheckCheckpointQuest()
-	CheckMapIcon()
 
 	Bool inside = player.IsInInterior()
 	If inside && !bWasInterior

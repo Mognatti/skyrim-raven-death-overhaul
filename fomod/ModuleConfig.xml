@@ -111,29 +111,8 @@ Requires: https://www.nexusmods.com/skyrimspecialedition/mods/667</description>
 								</dependencyType>
 							</typeDescriptor>
 						</plugin>
-						<plugin name="CoMAP">
-							<description>Your checkpoint on the world map with CoMAP's campfire icon (Skyrim's own map only). Adds Raven - CoMAP.esp (ESL).
-
-Requires: https://www.nexusmods.com/skyrimspecialedition/mods/56123</description>
-							<files>
-								<folder source="comap" destination="" priority="1" />
-							</files>
-							<typeDescriptor>
-								<dependencyType>
-									<defaultType name="Optional" />
-									<patterns>
-										<pattern>
-											<dependencies operator="And">
-												<fileDependency file="SKSE\Plugins\MapMarkerFramework.dll" state="Active" />
-											</dependencies>
-											<type name="Recommended" />
-										</pattern>
-									</patterns>
-								</dependencyType>
-							</typeDescriptor>
-						</plugin>
 						<plugin name="SVG and PNG Icon Injector">
-							<description>A campfire icon for Raven Retreat in the inventory.
+							<description>Inventory icons for Raven Retreat and Raven's Return.
 
 Requires: https://www.nexusmods.com/skyrimspecialedition/mods/196710</description>
 							<files>

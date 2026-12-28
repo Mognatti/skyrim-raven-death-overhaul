@@ -70,7 +70,6 @@ namespace Raven
 			{ Key::bCampfireCheckpoint, 1 },
 			{ Key::bCheckpointMarker, 1 },
 			{ Key::iCheckpointQuest, 2 },
-			{ Key::bCheckpointMapIcon, 1 },
 			{ Key::bCheckpointKneel, 1 },
 			{ Key::iBonfireRest, 2 },
 			{ Key::fBonfireRestGoldPerLevel, 10 },
