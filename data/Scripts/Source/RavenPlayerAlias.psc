@@ -1,6 +1,7 @@
 Scriptname RavenPlayerAlias extends ReferenceAlias
 {Raven - A Death Overhaul. Downed state and respawn. Lives on the essential PlayerRef alias of RavenQuest.
-Destination indexes (Markers, HasMarker) are the kDest* constants; they match Destination in the plugin (core/Types.h).}
+Destination indexes (Markers, HasMarker) are the kDest* constants; they match Destination in the plugin (core/Types.h).
+iLatestRest is kDestBed or kDestCheckpoint, whichever was saved last (the "Checkpoint or last bed" respawn). kCheckpointParts are Raven's Fire's pieces; bPlacingMarker and bSettingCheckpoint let one PlaceCheckpointMarker and one SetCheckpoint run at a time. iCheckpointLook holds the marker settings the parts were placed with. bCheckpointAtWorldFire: the checkpoint is a fire already there, with no Raven's Fire on top. iRescueState and kRescueFoe are per rescuer; iRescuer is the one getting the player up, -1 for none.}
 
 Int Property kDestBed = 0 AutoReadOnly
 Int Property kDestLocation = 1 AutoReadOnly
@@ -79,7 +80,7 @@ Int iTick = 0
 Int iToll = 0
 MusicType kDownedMusic = None
 Float fSleepStartedAt = 0.0
-Int iLatestRest = 4 ; kDestBed or kDestCheckpoint, whichever was saved last: the "Checkpoint or last bed" respawn
+Int iLatestRest = 4
 Float fTollDecayHoursBanked = 0.0
 Float fLastDecayCheck = 0.0
 Float fShakenUntil = 0.0
@@ -91,28 +92,16 @@ Bool bWasInterior = False
 Bool bRecentSpotSet = False
 Bool bRespawning = False
 ObjectReference[] kCheckpointParts
-; What marks the checkpoint in the world: Raven's Fire's logs, flames and light. See PlaceCheckpointMarker.
 Bool bPlacingMarker = False
-; True while PlaceCheckpointMarker runs, so a second call (the tick, a rest, a new checkpoint) waits instead of losing pieces.
 Cell kCleanedCell = None
-; The player's cell when stray fire pieces were last removed (CheckStrayFires).
 Int iCheckpointLook = -1
-; The marker settings the parts were placed with (CheckpointLook), to redo them when the menu changes them.
 Bool bBonfireRested = False
 Bool bCheckpointAtWorldFire = False
 Bool bSettingCheckpoint = False
-; True while SetCheckpoint runs (it waits for the kneel), so a second key press or Raven Retreat does nothing.
-; The checkpoint was set by resting at a fire already there (Campfire patch): no Raven's Fire is laid on top of it.
 Int iCheckpointQuestMode = 0
-; Counts checkpoint moves, so the map icon follows a new checkpoint.
-; The iCheckpointQuest the checkpoint's quest runs with now (0 = not running).
-; True once the player rested at this checkpoint's fire: one rest per checkpoint, and the flame burns low.
 Int[] iRescueState
-; Per rescuer: kRescueRunning, kRescueGettingUp or kRescueFighting.
 Actor[] kRescueFoe
-; Per rescuer: the attacker it fights before trying again.
 Int iRescuer = -1
-; The rescuer getting the player up now, -1 for none.
 Float fRescueDone = 0.0
 Location kConfirmedLoc = None
 Bool bConfirmedSet = False
@@ -226,11 +215,11 @@ Function Setup()
 EndFunction
 
 Function GrowDestinations()
-{Saves from before the checkpoint had 4 destinations: the arrays grow to 5 and keep the places already saved.}
+{Saves from before the checkpoint had 4 destinations: the arrays grow to kDestCount (5, written out: Papyrus needs a literal size) and keep the places already saved.}
 	If Markers.Length == kDestCount && HasMarker.Length == kDestCount
 		Return
 	EndIf
-	ObjectReference[] newMarkers = new ObjectReference[5] ; Papyrus needs a literal size: kDestCount
+	ObjectReference[] newMarkers = new ObjectReference[5]
 	Bool[] newFlags = new Bool[5]
 	Int i = 0
 	While i < kDestCount
@@ -337,11 +326,11 @@ Event OnObjectEquipped(Form akBaseObject, ObjectReference akReference)
 EndEvent
 
 Event OnCheckpointKey(String asEventName, String asStrArg, Float afNumArg, Form akSender)
-{From the plugin: asStrArg "key" is the checkpoint key (iKeyCheckpoint), which uses up a Raven Retreat, or nothing with bCheckpointFree; "campfire" is resting at a fire (not in a bed) with the Campfire patch, always free.}
+{From the plugin: asStrArg "key" is the checkpoint key (iKeyCheckpoint), which uses up a Raven Retreat, or nothing with bCheckpointFree; "campfire" is resting at a fire (not in a bed) with the Campfire patch, always free; at the checkpoint's own fire nothing changes.}
 	Actor player = Game.GetPlayer()
 	If asStrArg == "campfire"
 		If HasMarker[kDestCheckpoint] && player.GetDistance(Markers[kDestCheckpoint]) < 600.0
-			Return ; resting at the checkpoint's own fire: it stays as it is, rested or not
+			Return
 		EndIf
 		SetCheckpoint("Resting at the campfire", False, True)
 		Return
@@ -357,7 +346,7 @@ Event OnCheckpointKey(String asEventName, String asStrArg, Float afNumArg, Form 
 EndEvent
 
 Bool Function SetCheckpoint(String asTitle = "Checkpoint set", Bool abKneel = False, Bool abAtWorldFire = False)
-{Saves where the player stands as the Checkpoint destination. Not while down, in combat or on a horse. abKneel (Raven Retreat or the key, with bCheckpointKneel): the player kneels to lay the fire, in third person. abAtWorldFire (resting at a fire already there): no Raven's Fire is laid. True when it was saved.}
+{Saves where the player stands as the Checkpoint destination. Not while down, in combat or on a horse. abKneel (Raven Retreat or the key, with bCheckpointKneel): the player kneels to lay the fire, in third person (IdleSearchBody: event IdleKneeling, no conditions). abAtWorldFire (resting at a fire already there): no Raven's Fire is laid. True when it was saved.}
 	Actor player = Game.GetPlayer()
 	If bDowned || player.IsBleedingOut() || player.IsDead()
 		Return False
@@ -375,7 +364,7 @@ Bool Function SetCheckpoint(String asTitle = "Checkpoint set", Bool abKneel = Fa
 	EndIf
 	bSettingCheckpoint = True
 	Bool firstPerson = False
-	Idle kneel = Game.GetFormFromFile(0x000EFC64, "Skyrim.esm") as Idle ; IdleSearchBody: kneels (event IdleKneeling), no conditions
+	Idle kneel = Game.GetFormFromFile(0x000EFC64, "Skyrim.esm") as Idle
 	Bool kneeling = abKneel && !abAtWorldFire && kneel && RavenNative.GetBool("bCheckpointMarker") && RavenNative.GetBool("bCheckpointKneel") && player.GetSitState() == 0
 	If kneeling
 		firstPerson = RavenNative.IsFirstPerson()
@@ -488,7 +477,7 @@ Function RemoveCheckpointMarker()
 EndFunction
 
 Function PlaceCheckpointMarker()
-{Raven's Fire on the checkpoint (bCheckpointMarker), vanilla pieces: the unlit campfire logs (RavenBonfire, which you activate for its menu), three green Dwemer flames (one low flame once you rested) and RavenBonfireLight. Replaces the old one. One call at a time: another waits for it to finish.}
+{Raven's Fire on the checkpoint (bCheckpointMarker), vanilla pieces: the unlit campfire logs (RavenBonfire, which you activate for its menu), three green Dwemer flames stacked so they show by day (FXDweGreenFlameCalm; one FXDweGreenFlameSputter once you rested) and RavenBonfireLight. Replaces the old one. One call at a time: another waits for it to finish.}
 	Int waited = 0
 	While bPlacingMarker && waited < 100
 		Utility.Wait(0.1)
@@ -503,16 +492,16 @@ Function PlaceCheckpointMarker()
 	EndIf
 	ObjectReference spot = Markers[kDestCheckpoint]
 	kCheckpointParts = new ObjectReference[5]
-	kCheckpointParts[0] = PlacePart(spot, Game.GetFormFromFile(0x0000083B, "Raven.esp"), 0.0, 0.0, 0.0, 0.0, 1.0) ; RavenBonfire
+	kCheckpointParts[0] = PlacePart(spot, Game.GetFormFromFile(0x0000083B, "Raven.esp"), 0.0, 0.0, 0.0, 0.0, 1.0)
 	If bBonfireRested
-		kCheckpointParts[1] = PlacePart(spot, Game.GetFormFromFile(0x000E7AFB, "Skyrim.esm"), 0.0, 0.0, 6.0, 0.0, 1.0) ; FXDweGreenFlameSputter
+		kCheckpointParts[1] = PlacePart(spot, Game.GetFormFromFile(0x000E7AFB, "Skyrim.esm"), 0.0, 0.0, 6.0, 0.0, 1.0)
 	Else
-		Form flame = Game.GetFormFromFile(0x000E76A2, "Skyrim.esm") ; FXDweGreenFlameCalm, stacked so it shows by day
+		Form flame = Game.GetFormFromFile(0x000E76A2, "Skyrim.esm")
 		kCheckpointParts[1] = PlacePart(spot, flame, 0.0, 0.0, 8.0, 0.0, 2.2)
 		kCheckpointParts[2] = PlacePart(spot, flame, 10.0, 4.0, 6.0, 120.0, 1.5)
 		kCheckpointParts[3] = PlacePart(spot, flame, -8.0, -6.0, 6.0, 240.0, 1.5)
 	EndIf
-	kCheckpointParts[4] = PlacePart(spot, Game.GetFormFromFile(0x00000842, "Raven.esp"), 0.0, 0.0, 60.0, 0.0, 1.0) ; RavenBonfireLight
+	kCheckpointParts[4] = PlacePart(spot, Game.GetFormFromFile(0x00000842, "Raven.esp"), 0.0, 0.0, 60.0, 0.0, 1.0)
 	bPlacingMarker = False
 	RavenNative.Log("Checkpoint fire placed (rested " + bBonfireRested + ")", 1)
 EndFunction
@@ -1189,7 +1178,7 @@ Function StopDownedMusic()
 EndFunction
 
 Function DoRespawn(Int aiDest)
-{Restores health before moving: the engine will not move a player at 0 health.}
+{Restores health before moving: the engine will not move a player at 0 health. Foes are healed before combat stops and before the move, so a faraway respawn still heals them.}
 	Actor player = Game.GetPlayer()
 	ImageSpaceModifier fadeIn = Game.GetFormFromFile(0x000F756D, "Skyrim.esm") as ImageSpaceModifier
 	ImageSpaceModifier fadeHold = Game.GetFormFromFile(0x000F756E, "Skyrim.esm") as ImageSpaceModifier
@@ -1200,7 +1189,7 @@ Function DoRespawn(Int aiDest)
 		fadeIn.PopTo(fadeHold)
 	EndIf
 
-	HealFoes() ; before combat stops and before the move, so a faraway respawn still heals them
+	HealFoes()
 	player.StopCombat()
 	player.StopCombatAlarm()
 	ExitDowned(True)

@@ -28,7 +28,8 @@ namespace Raven
 		/// @brief Station names the recipes are attached to.
 		static const std::vector<std::string>& Stations() { return s_stations; }
 
-		/// @brief How many of the Raven.esp item a_localID the player carries.
+		/// @brief How many of the Raven.esp item a_localID the player carries. Looked up untyped, then As<T>(): LookupForm<T>
+		/// compares T::FORMTYPE, which the abstract TESBoundObject lacks, so it always gave null.
 		static int Carried(RE::FormID a_localID);
 
 		/// @brief The ingredients of the Raven.esp recipe a_localID with the player's counts. Empty before the game data is loaded.

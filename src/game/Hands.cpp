@@ -103,7 +103,6 @@ namespace Raven
 	{
 		auto* player = RE::PlayerCharacter::GetSingleton();
 		if (a_event && player && a_event->actor.get() == player) {
-			// The equip change is applied after the event, so note the hands on the next frame.
 			SKSE::GetTaskInterface()->AddTask([] { Note(); });
 		}
 		return RE::BSEventNotifyControl::kContinue;

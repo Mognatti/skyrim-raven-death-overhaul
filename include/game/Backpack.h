@@ -11,7 +11,7 @@ namespace Raven
 		/// page (bBackpackWeapons, bBackpackPotions...) and, with bBackpackKeepFavorites, favorites. Worn items stay
 		/// unless bBackpackEquipped; a stack with any worn copy counts as worn. With the My Precious patch every ring
 		/// counts as worn too: that mod wears rings on nine extra fingers that the game does not see as worn, and
-		/// offers no way to ask which rings those are.
+		/// offers no way to ask which rings those are. Nameless items (the Unarmed weapon, script tokens) stay.
 		/// @return How many kinds of items were moved (gold counts as one).
 		static int Fill(RE::TESObjectREFR* a_backpack);
 

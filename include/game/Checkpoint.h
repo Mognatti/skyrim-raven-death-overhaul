@@ -18,7 +18,8 @@ namespace Raven
 
 		RE::BSEventNotifyControl ProcessEvent(RE::InputEvent* const* a_events, RE::BSTEventSource<RE::InputEvent*>*) override;
 
-		/// @brief Sitting down at a campfire (Campfire's own sit marker, or any seat next to a fire, not a bed or a crafting station) sends "campfire".
+		/// @brief Sitting down at a campfire (Campfire's own sit marker, or any seat next to a fire, not a bed, a crafting
+		/// station or a task) sends "campfire". Checked a frame later, when the sit/sleep state tells a bed from a seat.
 		RE::BSEventNotifyControl ProcessEvent(const RE::TESFurnitureEvent* a_event, RE::BSTEventSource<RE::TESFurnitureEvent>*) override;
 
 		/// @brief Opening the wait menu next to a fire, not in a bed, sends "campfire".
@@ -30,7 +31,9 @@ namespace Raven
 		static bool CanUseKey();
 
 		/// @brief Adds Raven's Fire to the heat source lists of the patched mods: Campfire's fire lists (a cooking pot
-		/// works next to it, Frostfall warms you) and Survival Mode's Survival_WarmUpObjectsList (the SMI patch). Done at
+		/// works next to it, Frostfall warms you) and Survival Mode's Survival_WarmUpObjectsList (the SMI patch: SMI warms
+		/// you within 580 units of a loaded reference whose base is in it, NeedCold::HeatSourceCheck in
+		/// github.com/colinswrath/Survival-Mode-Improved-SKSE). Done at
 		/// every data load, so nothing is kept in the save.
 		static void AddFireToHeatSources();
 

@@ -8,7 +8,6 @@
 		font-family: "RavenTitle";
 		src: url("fonts/Cinzel-Regular.ttf") format("truetype");
 	}
-	/* Static instance on purpose: Prisma UI's renderer (Ultralight) does not support variable fonts. */
 
 	:root {
 		--crimson: #9e1b1b;
@@ -195,7 +194,6 @@
 		opacity: 0.85;
 	}
 
-	/* Look key held: get out of the way so the fight can be watched */
 	#veil, #band, #options {
 		transition: opacity 0.35s ease;
 	}
@@ -234,7 +232,6 @@
 	#root.looking #look-hint {
 		opacity: 0;
 	}
-	/* A follower getting the player up: stays visible while looking around */
 	#rescue {
 		position: absolute;
 		left: 50%;
@@ -284,8 +281,9 @@
 </div>
 
 <script>
-	// Georgia only has old-style figures (a 2 sits lower and smaller than a 3), so digits are set in
-	// Cinzel, whose figures are all the same height.
+	/**
+	 * Sets el's text with digits in Cinzel: Georgia only has old-style figures (a 2 sits lower and smaller than a 3).
+	 */
 	function setText(el, str) {
 		el.textContent = "";
 		for (const part of String(str).split(/(\d+)/)) {
@@ -313,7 +311,7 @@
 	const rescueTextEl = document.getElementById("rescue-text");
 	const rescueFillEl = document.getElementById("rescue-fill");
 
-	let options = [];   // { id, label, sub, key, enabled }
+	let options = [];
 	let selected = 0;
 	let open = false;
 	let chosen = false;
@@ -321,7 +319,6 @@
 	let tickTimer = null;
 	let deadline = 0;
 
-	// Virtual-key codes for menu navigation
 	const VK = { ENTER: 13, SPACE: 32, UP: 38, DOWN: 40, W: 87, S: 83, E: 69 };
 
 	function send(id) {
@@ -449,8 +446,10 @@
 		});
 	}
 
-	// Called from the plugin. Argument: JSON string.
-	// { title, options: [{id, label, sub, key, vk, enabled}], timerSeconds (0 = off), revealDelayMs, lookKey }
+	/**
+	 * Opens the downed screen, from the plugin.
+	 * @param {string} json { title, options: [{id, label, sub, key, vk, enabled}], timerSeconds (0 = off), revealDelayMs, lookKey }
+	 */
 	window.ravenShow = function (json) {
 		let data;
 		try {
@@ -473,7 +472,6 @@
 		tick();
 		tickTimer = setInterval(tick, 250);
 
-		// Restart the CSS animations
 		root.classList.remove("shown", "ready", "looking");
 		rescueEl.classList.remove("on");
 		void root.offsetWidth;
@@ -482,7 +480,10 @@
 		readyTimer = setTimeout(() => root.classList.add("ready"), data.revealDelayMs || 1500);
 	};
 
-	// Called from the plugin when the script refreshes an open screen: new options, same timer and selection.
+	/**
+	 * Called from the plugin when the script refreshes an open screen: new options, same timer and selection.
+	 * @param {string} json Same shape as ravenShow.
+	 */
 	window.ravenUpdate = function (json) {
 		let data;
 		try {
@@ -498,7 +499,10 @@
 		render();
 	};
 
-	// A follower getting the player up. { text, progress (0 to 1) }; empty text hides it.
+	/**
+	 * A follower getting the player up; stays visible while looking around.
+	 * @param {string} json { text, progress (0 to 1) }; empty text hides it.
+	 */
 	window.ravenRescue = function (json) {
 		let data;
 		try {
@@ -532,7 +536,10 @@
 		root.classList.remove("shown", "ready", "looking");
 	};
 
-	// "1" while the look key is held, "0" when it is released
+	/**
+	 * Look key: the menu gets out of the way so the fight can be watched.
+	 * @param {string} flag "1" while held, "0" when released.
+	 */
 	window.ravenLook = function (flag) {
 		root.classList.toggle("looking", flag === "1");
 	};

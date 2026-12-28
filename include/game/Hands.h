@@ -25,6 +25,7 @@ namespace Raven
 		/// equipped again, and so is the shout or power. Unfreezes the notes. Game thread.
 		static void Refresh();
 
+		/// @brief Notes the player's hands on the next frame: the equip change is applied after the event.
 		RE::BSEventNotifyControl ProcessEvent(const RE::TESEquipEvent* a_event, RE::BSTEventSource<RE::TESEquipEvent>*) override;
 
 	private:

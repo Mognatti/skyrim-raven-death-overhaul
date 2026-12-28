@@ -76,7 +76,6 @@ namespace Raven
 					continue;
 				}
 				if (every > 0.0f) {
-					// Step n is "n * every hours left". Announce each step once, the first time we pass below it.
 					const int step = static_cast<int>(std::floor(hours / every));
 					if (entry.lastReminder < 0) {
 						entry.lastReminder = step;

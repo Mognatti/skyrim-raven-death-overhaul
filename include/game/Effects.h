@@ -22,7 +22,8 @@ namespace Raven
 		/// @brief The effects still running, soonest first.
 		static std::vector<Timer> Running();
 
-		/// @brief Sends the reminders that are due. Called by the player script every 2 s.
+		/// @brief Sends the reminders that are due: step n is "n * fEffectNotifyEvery hours left", each announced once, the
+		/// first time the time left passes below it. Called by the player script every 2 s.
 		static void Tick();
 
 	private:

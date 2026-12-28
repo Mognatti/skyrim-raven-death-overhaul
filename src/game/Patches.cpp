@@ -15,7 +15,7 @@ namespace Raven
 		if (stem.ends_with(".dll")) {
 			stem.remove_suffix(4);
 		}
-		const std::string name(stem);  // SKSE reads the name as a C string
+		const std::string name(stem);
 		return SKSE::GetPluginInfo(name) != nullptr;
 	}
 

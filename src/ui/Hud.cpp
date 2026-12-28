@@ -38,7 +38,7 @@ namespace Raven
 		}
 		{
 			std::lock_guard lock(g_lock);
-			g_covering.emplace("Main Menu");  // the game starts there; its close event clears it
+			g_covering.emplace("Main Menu");
 		}
 		PrismaView::SetHudReady(Resend);
 		Watch();
@@ -93,7 +93,7 @@ namespace Raven
 			Log::Info(std::format("Overlay {}: SKSE Menu Framework window {}, time frozen {}", overlay ? "open" : "closed",
 				SKSEMenuFramework::IsInstalled() && SKSEMenuFramework::IsAnyBlockingWindowOpened(), main && main->freezeTime));
 		}
-		PrismaView::ShowNotifications(!g_overlay);  // toasts showing when the overlay opened would stay on top of it
+		PrismaView::ShowNotifications(!g_overlay);
 		if (!g_overlay) {
 			Notify::Flush();
 		}
@@ -142,7 +142,6 @@ namespace Raven
 		if (g_watching.exchange(true)) {
 			return;
 		}
-		// A thread, not a task that queues itself again: SKSE runs the queue until it is empty, so that would never end.
 		std::thread([] {
 			while (true) {
 				std::this_thread::sleep_for(100ms);
@@ -164,7 +163,7 @@ namespace Raven
 				g_covering.erase(std::string(a_event->menuName.c_str()));
 			}
 		}
-		Update();  // at once: a loading screen stops the frames that would carry a queued update
+		Update();
 		return RE::BSEventNotifyControl::kContinue;
 	}
 }

@@ -8,7 +8,6 @@
 		font-family: "RavenTitle";
 		src: url("fonts/Cinzel-Regular.ttf") format("truetype");
 	}
-	/* Static instance on purpose: Prisma UI's renderer (Ultralight) does not support variable fonts. */
 
 	html, body {
 		margin: 0;
@@ -75,7 +74,7 @@
 
 	.toast .rule {
 		height: 1px;
-		margin: 0.15vh auto 0;  /* right under the title, like an underline */
+		margin: 0.15vh auto 0;
 		width: 60%;
 		background: linear-gradient(to right, rgba(158, 27, 27, 0), rgba(158, 27, 27, 0.85), rgba(158, 27, 27, 0));
 	}
@@ -90,8 +89,9 @@
 <div id="stack"></div>
 
 <script>
-	// Georgia only has old-style figures (a 2 sits lower and smaller than a 3), so digits are set in
-	// Cinzel, whose figures are all the same height.
+	/**
+	 * Sets el's text with digits in Cinzel: Georgia only has old-style figures (a 2 sits lower and smaller than a 3).
+	 */
 	function setText(el, str) {
 		el.textContent = "";
 		for (const part of String(str).split(/(\d+)/)) {
@@ -126,8 +126,10 @@
 		return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 	}
 
-	// Called from the plugin. Argument: JSON string
-	// { title, text, seconds, x (% from left, center of the stack), y (% from top), scale (%), opacity (%) }
+	/**
+	 * Shows a toast, from the plugin.
+	 * @param {string} json { title, text, seconds, x (% from left, center of the stack), y (% from top), scale (%), opacity (%) }
+	 */
 	window.ravenNotify = function (json) {
 		let data;
 		try {

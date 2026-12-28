@@ -80,7 +80,6 @@ namespace Raven
 		std::vector<Move> moves;
 		for (const auto& [object, data] : player->GetInventory()) {
 			const auto& [count, entry] = data;
-			// Nameless items are hidden ones the player never sees (the Unarmed weapon, script tokens): they stay.
 			const char* name = object ? object->GetName() : nullptr;
 			if (!object || count <= 0 || !entry || object == gold || !object->GetPlayable() || !name || !*name) {
 				continue;

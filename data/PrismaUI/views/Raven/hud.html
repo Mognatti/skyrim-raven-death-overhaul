@@ -8,7 +8,6 @@
 		font-family: "RavenTitle";
 		src: url("fonts/Cinzel-Regular.ttf") format("truetype");
 	}
-	/* Static instance on purpose: Prisma UI's renderer (Ultralight) does not support variable fonts. */
 
 	html, body {
 		margin: 0;
@@ -20,8 +19,6 @@
 		user-select: none;
 	}
 
-	/* The respawn widget. Side, position (% of the screen from that side and from the top), size and opacity come
-	   from the plugin. On the right it is mirrored: red edge, fade and text all face the screen edge. */
 	#checkpoint {
 		position: fixed;
 		left: 2vw;
@@ -96,8 +93,11 @@
 		return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
 	}
 
-	// Called from the plugin. Argument: JSON string.
-	// { visible, right, title, place, x (% from the side), y (% from top), scale (%), opacity (%) }
+	/**
+	 * The respawn widget, from the plugin. On the right it is mirrored: red edge, fade and text face the screen edge.
+	 * Fades in; hides at once (the plugin also hides the whole view).
+	 * @param {string} json { visible, right, title, place, x (% from the side), y (% from top), scale (%), opacity (%) }
+	 */
 	window.ravenHud = function (json) {
 		let data;
 		try {
@@ -114,7 +114,6 @@
 		box.style.right = data.right ? side : "auto";
 		box.style.top = number(data.y, 30, 0, 100) + "vh";
 		box.style.transform = "scale(" + number(data.scale, 100, 10, 400) / 100 + ")";
-		// Fades in; hides at once (the plugin also hides the whole view).
 		box.classList.toggle("shown", !!data.visible);
 		box.style.opacity = data.visible ? String(number(data.opacity, 85, 0, 100) / 100) : "0";
 	};

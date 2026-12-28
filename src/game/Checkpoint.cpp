@@ -7,6 +7,15 @@
 
 namespace Raven
 {
+	namespace
+	{
+		constexpr RE::FormID kRavenBonfire = 0x83B;                              ///< Raven.esp: RavenBonfire
+		constexpr RE::FormID kCampFireList = 0x02899F;                           ///< Campfire.esm: _Camp_HeatSources_Fire
+		constexpr std::array<RE::FormID, 3> kCampHeatLists{ kCampFireList, 0x028F03, 0x028F06 };  ///< Campfire.esm: _Camp_HeatSources_Fire, _Fire_Medium, _All
+		constexpr RE::FormID kSmiWarmUpList = 0x8AA;                             ///< ccQDRSSE001-SurvivalMode.esl: Survival_WarmUpObjectsList
+		constexpr std::array<RE::FormID, 2> kCampSeats{ 0x0536E7, 0x07BEA2 };    ///< Campfire.esm: _Camp_CampfireSitMarkerPlayer, ..PlayerVR
+	}
+
 	void Checkpoint::Register()
 	{
 		static Checkpoint sink;
@@ -26,7 +35,7 @@ namespace Raven
 	void Checkpoint::AddFireToHeatSources()
 	{
 		auto* data = RE::TESDataHandler::GetSingleton();
-		auto* fire = data ? data->LookupForm(0x83B, "Raven.esp") : nullptr;  ///< RavenBonfire
+		auto* fire = data ? data->LookupForm(kRavenBonfire, "Raven.esp") : nullptr;
 		if (!fire) {
 			return;
 		}
@@ -37,16 +46,13 @@ namespace Raven
 			}
 		};
 		if (Patches::Has(Patches::kCampfire)) {
-			// _Camp_HeatSources_Fire, _Camp_HeatSources_Fire_Medium and _Camp_HeatSources_All, read from Campfire.esm
-			for (const RE::FormID id : { 0x02899Fu, 0x028F03u, 0x028F06u }) {
+			for (const RE::FormID id : kCampHeatLists) {
 				add(id, "Campfire.esm");
 			}
 			Log::Info("Raven's Fire counts as a fire for Campfire");
 		}
 		if (Patches::Has(Patches::kSmi)) {
-			// Survival_WarmUpObjectsList: SMI warms you within 580 units of a loaded reference whose base is in it
-			// (NeedCold::HeatSourceCheck in github.com/colinswrath/Survival-Mode-Improved-SKSE).
-			add(0x8AA, "ccQDRSSE001-SurvivalMode.esl");
+			add(kSmiWarmUpList, "ccQDRSSE001-SurvivalMode.esl");
 			Log::Info("Raven's Fire warms you for Survival Mode");
 		}
 	}
@@ -82,8 +88,7 @@ namespace Raven
 		if (!a_base || !data) {
 			return false;
 		}
-		constexpr std::array<RE::FormID, 2> kSeats{ 0x0536E7, 0x07BEA2 };  ///< Campfire.esm: _Camp_CampfireSitMarkerPlayer, ..PlayerVR
-		return std::ranges::any_of(kSeats, [&](RE::FormID a_local) { return data->LookupForm(a_local, "Campfire.esm") == a_base; });
+		return std::ranges::any_of(kCampSeats, [&](RE::FormID a_local) { return data->LookupForm(a_local, "Campfire.esm") == a_base; });
 	}
 
 	bool Checkpoint::IsWorkstation(const RE::TESForm* a_base)
@@ -95,7 +100,6 @@ namespace Raven
 		if (furniture->workBenchData.benchType.get() != RE::TESFurniture::WorkBenchData::BenchType::kNone) {
 			return true;
 		}
-		// Some stations (smelters, tanning racks, mods' benches) carry no bench type, only a Crafting* keyword.
 		bool crafting = false;
 		furniture->ForEachKeyword([&](const RE::BGSKeyword* a_keyword) {
 			const std::string_view id = a_keyword ? a_keyword->GetFormEditorID() : "";
@@ -113,7 +117,7 @@ namespace Raven
 		}
 		using Marker = RE::TESFurniture::ActiveMarker;
 		if (!furniture->furnFlags.any(Marker::kCanSit, Marker::kCanSleep)) {
-			return true;  // lean markers
+			return true;
 		}
 		constexpr std::array<std::string_view, 7> kRests{ "isSitCrossLegged", "isSitLedge", "isBarStool", "isJarlChair", "isLayDown",
 			"isWritingChair", "isBeastRace" };
@@ -132,7 +136,6 @@ namespace Raven
 
 	bool Checkpoint::CampfireCheckpointsOn()
 	{
-		// "Last bed" respawns at the bed or a Raven Retreat's checkpoint: fires do not move it.
 		return Settings::GetBool(Key::bCampfireCheckpoint) && Patches::Has(Patches::kCampfire) &&
 		       Settings::GetInt(Key::iRespawnDestination) != ToInt(Destination::kBed);
 	}
@@ -151,7 +154,7 @@ namespace Raven
 	bool Checkpoint::NearFire()
 	{
 		auto* data = RE::TESDataHandler::GetSingleton();
-		auto* fires = data ? data->LookupForm<RE::BGSListForm>(0x02899F, "Campfire.esm") : nullptr;  ///< _Camp_HeatSources_Fire
+		auto* fires = data ? data->LookupForm<RE::BGSListForm>(kCampFireList, "Campfire.esm") : nullptr;
 		auto* player = RE::PlayerCharacter::GetSingleton();
 		auto* tes = RE::TES::GetSingleton();
 		if (!fires || !player || !tes) {
@@ -178,10 +181,9 @@ namespace Raven
 		const auto* base = a_event->targetFurniture->GetBaseObject();
 		const bool seat = IsCampfireSeat(base);
 		if (!seat && (IsWorkstation(base) || IsTask(base))) {
-			return RE::BSEventNotifyControl::kContinue;  // a cooking pot, a dig site or other task next to a fire is not a rest
+			return RE::BSEventNotifyControl::kContinue;
 		}
 		SKSE::GetTaskInterface()->AddTask([seat] {
-			// A frame later the sit/sleep state tells a bed from a seat: beds never count (the last bed is its own destination).
 			if (!InBed() && (seat || NearFire())) {
 				Request("campfire");
 			}

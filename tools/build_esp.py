@@ -84,7 +84,6 @@ class FormIds:
     """RavenRetreat: the unlit campfire that lays Raven's Fire and marks a checkpoint when used."""
     RECIPE_RETREAT = 0x01000832
     """Raven Retreat at the cooking pot, beside the Forgotten Death."""
-    # 0x01000833 was RavenCheckpointFeather (the old skull and feather marker): free, not reused.
     LOOT_RETREAT_CORPSE = 0x01000834
     """RavenLootRetreatCorpse: one Raven Retreat, added by the plugin to the draugr and warlock death items."""
     LOOT_RETREAT_BOSS_CHEST = 0x01000835
@@ -143,17 +142,19 @@ class FormIds:
     CLASS_CHILD = 0x00013279
     GREYBEARD_FACTION = 0x0002C6C8
     PRIEST_FACTIONS = (
-        0x0005159A,  # JobPriestFaction
-        0x000C139A,  # FalkreathHouseofArkayFaction (Runil, whose class is a Conjuration trainer)
-        0x000656EA,  # MarkarthTempleofDibellaFaction
-        0x000F122C,  # MarkarthHallofDeadFaction
-        0x000A2526,  # RiftenTempleofMaraFaction
-        0x000C13FD,  # SolitudeTempleoftheDivinesFaction
-        0x000ECC44,  # WhiterunTempleofKynarethFaction
-        0x00045F66,  # WindhelmHallOfTheDeadFaction
-        0x00045F61,  # WindhelmPriestsFaction
+        0x0005159A,
+        0x000C139A,
+        0x000656EA,
+        0x000F122C,
+        0x000A2526,
+        0x000C13FD,
+        0x000ECC44,
+        0x00045F66,
+        0x00045F61,
     )
-    """Temple factions read from Skyrim.esm: several priests (Runil, Danica, Hamal) do not have the Priest class."""
+    """Temple factions read from Skyrim.esm: JobPriestFaction, FalkreathHouseofArkayFaction, MarkarthTempleofDibellaFaction,
+    MarkarthHallofDeadFaction, RiftenTempleofMaraFaction, SolitudeTempleoftheDivinesFaction, WhiterunTempleofKynarethFaction,
+    WindhelmHallOfTheDeadFaction and WindhelmPriestsFaction. Several priests (Runil, Danica, Hamal) do not have the Priest class."""
     GOLD = 0x0000000F
     CRAFTING_COOKPOT = 0x000A5CB3
     """CraftingCookpot, the vanilla cooking pot's keyword."""
@@ -496,7 +497,8 @@ class RavenPlugin(Writer):
                                             0, FormIds.TOLL, 0, 0, 0, -1))
 
     FD_MODEL = 'Raven\\ForgottenDeath.nif'
-    FD_BOUNDS = (-6, -8, 0, 8, 7, 21)  # the Raven vial (tools/model/vial_build.py prints it)
+    FD_BOUNDS = (-6, -8, 0, 8, 7, 21)
+    """OBND of the Raven vial, as tools/model/vial_build.py prints it."""
 
     def forgotten_death(self, model=FD_MODEL, bounds=FD_BOUNDS):
         """The potion: manual value, medicine, vanilla potion sounds. OBND matches the model, in game units."""

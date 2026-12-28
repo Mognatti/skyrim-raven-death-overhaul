@@ -123,7 +123,7 @@ class Shape:
         return (bytes(head) + struct.pack('<4f3i', *c, r, -1, shader, alpha)
                 + struct.pack('<QHHI', self.desc, len(self.tris), len(self.verts), len(self.verts) * 32 + len(self.tris) * 6)
                 + self.verts.tobytes() + self.tris.astype('<u2').tobytes()
-                + struct.pack('<I', 0))  # particle data size (SSE), none
+                + struct.pack('<I', 0))
 
 
 class Vectors:
@@ -265,8 +265,10 @@ class Textures:
     """The vial's textures, made from the vanilla PoisonBottle atlas (upscaled to 1024)."""
 
     SIZE = 1024
-    LABEL = (272, 14, 498, 164)      # the paralysis vial's label, at 512
-    FEATHER = (310, 312, 510, 392)   # the feather, at 512
+    LABEL = (272, 14, 498, 164)
+    """The paralysis vial's label in the atlas, at 512."""
+    FEATHER = (310, 312, 510, 392)
+    """The feather in the atlas, at 512."""
     GREEN = np.array([38, 62, 40], np.float32)
     BONE = np.array([214, 206, 184], np.float32)
 
@@ -486,22 +488,28 @@ class Vial:
     BODY_GLASS_UV = staticmethod(lambda u: ((u[:, 0] < 0.235) & (u[:, 1] > 0.34)) | ((u[:, 0] < 0.5) & (u[:, 1] < 0.33)))
     DBL_GLASS_UV = staticmethod(lambda u: Vial.BODY_GLASS_UV(u) | ((u[:, 0] > 0.24) & (u[:, 0] < 0.36) & (u[:, 1] > 0.74) & (u[:, 1] < 0.86))
                                 | ((u[:, 0] < 0.235) & (u[:, 1] > 0.32)))
-    FEATHER_AT = ((1.28, -0.78, 12.3), (6.48, -3.98, 19.3), 0.9)  # quill tucked under the neck band (z 11.8-13.8)
+    FEATHER_AT = ((1.28, -0.78, 12.3), (6.48, -3.98, 19.3), 0.9)
+    """The quill, tucked under the neck band (z 11.8-13.8)."""
     LABEL_UV = (272 / 512, 14 / 512, 498 / 512, 164 / 512)
-    LABEL_LIFT = 0.12  # the vanilla label sits 0.03 units off the glass: too close once the glass is see-through
+    LABEL_LIFT = 0.12
+    """The vanilla label sits 0.03 units off the glass: too close once the glass is see-through."""
     ZBUFFER_WRITE = 0x1
     ENV_MAP = 0x80
     CAST_SHADOWS = 0x200
-    BLEND = 0x00ED  # blend on, source alpha / inverse source alpha
+    BLEND = 0x00ED
+    """Blend on, source alpha / inverse source alpha."""
 
     def __init__(self, vanilla, dbl=False):
-        """vanilla: the folder with meshes/clutter/potions/poisonparalyze04.nif and poisondamagehealth05.nif."""
+        """vanilla: the folder with meshes/clutter/potions/poisonparalyze04.nif and poisondamagehealth05.nif.
+
+        Block 6 is the string, its beads and the neck band (GenericPotion01); block 10 the bottle, label and stopper
+        (PoisonBottle atlas)."""
         potions = pathlib.Path(vanilla) / 'meshes' / 'clutter' / 'potions'
         self.dbl = dbl
         self.nif = Nif(potions / 'poisonparalyze04.nif')
         b = self.nif.blocks
-        self.beads = Shape(b[6][1])          # the string, its beads and the neck band (GenericPotion01)
-        body = Shape(b[10][1])               # bottle, label, stopper (PoisonBottle atlas)
+        self.beads = Shape(b[6][1])
+        body = Shape(b[10][1])
         glass = (self.DBL_GLASS_UV if dbl else self.BODY_GLASS_UV)(body.uv[body.tris].mean(1))
         self.glass, self.body = body.subset(glass), body.subset(~glass)
         self.lift_label()
@@ -532,7 +540,8 @@ class Vial:
 
     @staticmethod
     def shader(block, type_=None, flags1_clear=0, flags2_clear=0, emissive=None):
-        """A copy of a BSLightingShaderProperty with another type, flags and emissive colour."""
+        """A copy of a BSLightingShaderProperty with another type, flags and emissive colour. A new type drops the env map
+        scale at the end, which only the environment map type has."""
         s = bytearray(block)
         struct.pack_into('<i', s, 4, -1)
         f1, f2 = struct.unpack_from('<II', s, 16)
@@ -541,7 +550,7 @@ class Vial:
             struct.pack_into('<4f', s, 44, *emissive)
         if type_ is not None and type_ != struct.unpack_from('<I', s, 0)[0]:
             struct.pack_into('<I', s, 0, type_)
-            s = s[:100]  # only the environment map type has the env map scale at the end
+            s = s[:100]
         return bytes(s)
 
     def parts(self):

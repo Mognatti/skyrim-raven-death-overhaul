@@ -647,7 +647,7 @@ namespace Raven
 				ImGuiMCP::TextUnformatted(line.c_str());
 			}
 			if (ImGuiMCP::GetScrollY() >= ImGuiMCP::GetScrollMaxY() - 1.0f) {
-				ImGuiMCP::SetScrollHereY(1.0f);  ///< follows new lines only while already at the bottom
+				ImGuiMCP::SetScrollHereY(1.0f);
 			}
 			ImGuiMCP::EndChild();
 			SaveButton();

@@ -50,8 +50,6 @@ namespace Raven
 	int Crafting::Carried(RE::FormID a_localID)
 	{
 		auto* data = RE::TESDataHandler::GetSingleton();
-		// LookupForm<T> compares T::FORMTYPE, which an abstract base like TESBoundObject does not have, so it
-		// always gave null here and the count was 0. As<T>() checks the real form type.
 		auto* form = data ? data->LookupForm(a_localID, kPlugin) : nullptr;
 		return Count(form ? form->As<RE::TESBoundObject>() : nullptr);
 	}
