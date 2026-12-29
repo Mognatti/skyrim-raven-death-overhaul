@@ -18,6 +18,8 @@ namespace Raven
 		static constexpr RE::FormID kForgottenDeathRecipe = 0x808;  ///< COBJ at the cooking pot
 		static constexpr RE::FormID kRavenRetreat = 0x831;        ///< ALCH
 		static constexpr RE::FormID kRavenRetreatRecipe = 0x832;  ///< COBJ at the cooking pot
+		static constexpr RE::FormID kRavensReturn = 0x849;        ///< ALCH
+		static constexpr RE::FormID kRavensReturnRecipe = 0x84B;  ///< COBJ at the cooking pot
 
 		/// @brief Lists the crafting stations for the menu. Both recipes are on CraftingCookpot in Raven.esp itself,
 		/// because Hearthcooking reads the cooking recipes at data load, and on RavenCraftingFire, the Craft button of

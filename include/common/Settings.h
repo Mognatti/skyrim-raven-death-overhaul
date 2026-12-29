@@ -95,6 +95,9 @@ namespace Raven
 		static constexpr const char* iLootRetreatCorpseChance = "iLootRetreatCorpseChance";
 		static constexpr const char* iLootRetreatBossChestChance = "iLootRetreatBossChestChance";
 		static constexpr const char* iLootRetreatVendorChance = "iLootRetreatVendorChance";
+		static constexpr const char* iLootReturnCorpseChance = "iLootReturnCorpseChance";
+		static constexpr const char* iLootReturnBossChestChance = "iLootReturnBossChestChance";
+		static constexpr const char* iLootReturnVendorChance = "iLootReturnVendorChance";
 		static constexpr const char* fNotificationSeconds = "fNotificationSeconds";
 		static constexpr const char* bHotkeysEnabled = "bHotkeysEnabled";
 		static constexpr const char* iKeyForgottenDeath = "iKeyForgottenDeath";

@@ -467,6 +467,9 @@ namespace Raven
 			LootItem("Raven Retreat", "Marks a checkpoint where you stand.", Crafting::kRavenRetreat,
 				Crafting::kRavenRetreatRecipe, Key::iLootRetreatCorpseChance, Key::iLootRetreatBossChestChance,
 				Key::iLootRetreatVendorChance);
+			LootItem("Raven's Return", "Takes you back to your checkpoint.", Crafting::kRavensReturn,
+				Crafting::kRavensReturnRecipe, Key::iLootReturnCorpseChance, Key::iLootReturnBossChestChance,
+				Key::iLootReturnVendorChance);
 			Loot::ApplyChances();
 			SaveButton();
 		}

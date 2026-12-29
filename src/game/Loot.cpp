@@ -39,13 +39,15 @@ namespace Raven
 		};
 	}
 
-	const std::array<Loot::Item, 2>& Loot::Items()
+	const std::array<Loot::Item, 3>& Loot::Items()
 	{
-		static const std::array<Item, 2> items{
+		static const std::array<Item, 3> items{
 			Item{ "Forgotten Death", 0x80D, 0x80E, 0x80F, Key::iLootCorpseChance, Key::iLootBossChestChance,
 				Key::iLootVendorChance },
 			Item{ "Raven Retreat", 0x834, 0x835, 0x836, Key::iLootRetreatCorpseChance, Key::iLootRetreatBossChestChance,
 				Key::iLootRetreatVendorChance },
+			Item{ "Raven's Return", 0x84D, 0x84E, 0x84F, Key::iLootReturnCorpseChance, Key::iLootReturnBossChestChance,
+				Key::iLootReturnVendorChance },
 		};
 		return items;
 	}

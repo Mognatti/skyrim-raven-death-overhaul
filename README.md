@@ -38,7 +38,7 @@ and Vengeance, a respawn widget and notifications. Settings are in SKSE Menu Fra
   **Raven's Fire**, a green fire, marks the spot (you kneel to lay it; off in the menu). The key does nothing in
   menus or while typing. With Campfire, resting at a fire (sitting or waiting; not a bed, workbench or task like digging) also sets it, free, with no Raven's Fire on top.
   A tracked Misc objective shows it on the map (or untracked in the journal, or off, in the menu). A **Raven's Return**
-  (1 Hagraven Feathers and 1 Bone Meal at a cooking pot, Raven's Fire or Campfire crafting) takes you back to it; not in combat or on a horse.
+  (1 Hagraven Feathers and 1 Bone Meal at a cooking pot, Raven's Fire or Campfire crafting; found like Forgotten Death, rarer: 3%, 15%, 35%) takes you back to it; not in combat or on a horse.
 - **Raven's Fire**: activate it to **rest** (fills Health, Magicka and Stamina, clears injuries and needs with
   those patches; once per checkpoint, then the flame burns low) or **ease the Toll** to 0. Costs in the menu: rest
   is free, a Raven Retreat (default), gold or a dragon soul; the Toll costs the temple's price in gold (default) or

@@ -6,7 +6,7 @@
 
 namespace Raven
 {
-	/// @brief Puts Forgotten Deaths and Raven Retreats where the dead and the shady keep things: draugr and warlock
+	/// @brief Puts Forgotten Deaths, Raven Retreats and Raven's Returns where the dead and the shady keep things: draugr and warlock
 	/// corpses, draugr boss chests and a few merchants who deal in poisons, curses and the dead.
 	///
 	/// Raven.esp has three leveled lists per item (corpse, boss chest, merchant), one item each. At data load they
@@ -34,7 +34,7 @@ namespace Raven
 			const char* vendorKey;
 		};
 
-		static const std::array<Item, 2>& Items();
+		static const std::array<Item, 3>& Items();
 
 		/// @brief A form for the log: FormID and the plugin that adds it (leveled lists keep no EditorID in game).
 		static std::string Describe(const RE::TESForm* a_form);

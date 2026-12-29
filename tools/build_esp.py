@@ -134,6 +134,12 @@ class FormIds:
     """Raven's Return at the cooking pot."""
     RECIPE_RETURN_FIRE = 0x0100084C
     """Raven's Return at Raven's Fire (Craft)."""
+    LOOT_RETURN_CORPSE = 0x0100084D
+    """RavenLootReturnCorpse: one Raven's Return, added by the plugin to the draugr and warlock death items."""
+    LOOT_RETURN_BOSS_CHEST = 0x0100084E
+    """RavenLootReturnBossChest: one Raven's Return, added by the plugin to draugr boss chests."""
+    LOOT_RETURN_VENDOR = 0x0100084F
+    """RavenLootReturnVendor: one Raven's Return, added by the plugin to shady merchants' chests."""
     BONE_MEAL = 0x00034CDD
     CAMPFIRE_LOGS_MODEL = 'Clutter\\WoodFires\\Campfire01Off.nif'
     """Model of the vanilla Campfire01Off static, read from Skyrim.esm (STAT 0x35F4C, OBND -104 -102 -2 92 93 60)."""
@@ -274,7 +280,7 @@ class RavenPlugin(Writer):
         """TES4: ESL flag, one master."""
         sub, z = self.sub, self.zstring
         return self.record('TES4', 0, [
-            sub('HEDR', struct.pack('<fII', 1.71, 91, 0x84D)),
+            sub('HEDR', struct.pack('<fII', 1.71, 94, 0x850)),
             sub('CNAM', z('Mognatti')),
             sub('SNAM', z('Raven - A Death Overhaul')),
             sub('MAST', z('Skyrim.esm')), sub('DATA', struct.pack('<Q', 0)),
@@ -608,13 +614,16 @@ class RavenPlugin(Writer):
 
     def loot_lists(self):
         """The lists the plugin hands out, for each item: corpses, boss chests, shady merchants."""
-        retreat = FormIds.RAVEN_RETREAT
+        retreat, back = FormIds.RAVEN_RETREAT, FormIds.RAVEN_RETURN
         return [self.loot_list(FormIds.LOOT_CORPSE, 'RavenLootCorpse', 95),
                 self.loot_list(FormIds.LOOT_BOSS_CHEST, 'RavenLootBossChest', 75),
                 self.loot_list(FormIds.LOOT_VENDOR, 'RavenLootVendor', 50),
                 self.loot_list(FormIds.LOOT_RETREAT_CORPSE, 'RavenLootRetreatCorpse', 95, retreat),
                 self.loot_list(FormIds.LOOT_RETREAT_BOSS_CHEST, 'RavenLootRetreatBossChest', 75, retreat),
-                self.loot_list(FormIds.LOOT_RETREAT_VENDOR, 'RavenLootRetreatVendor', 50, retreat)]
+                self.loot_list(FormIds.LOOT_RETREAT_VENDOR, 'RavenLootRetreatVendor', 50, retreat),
+                self.loot_list(FormIds.LOOT_RETURN_CORPSE, 'RavenLootReturnCorpse', 97, back),
+                self.loot_list(FormIds.LOOT_RETURN_BOSS_CHEST, 'RavenLootReturnBossChest', 85, back),
+                self.loot_list(FormIds.LOOT_RETURN_VENDOR, 'RavenLootReturnVendor', 65, back)]
 
     def ctda(self, operator, value, function, param1=0, param2=0, run_on=0, reference=0, flags=0):
         """A condition. With CONDITION_USE_GLOBAL in flags, value is a GLOB Form ID compared against."""
